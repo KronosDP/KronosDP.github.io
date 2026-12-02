@@ -7,7 +7,7 @@ org: "Teaching tool"
 result: "live"
 year: "2026"
 stack: [JS, KaTeX]
-description: "Hundreds of problems across six problem sets with instant solution reveals, LaTeX math and TikZ diagrams. Used by real students."
+description: "124 problems across six problem sets with instant solution reveals, LaTeX math and TikZ diagrams. Used by real students."
 hasWriteup: false
 writeupUrl: /kalkulus/
 image: /images/teaching/kalkulus-portal.png

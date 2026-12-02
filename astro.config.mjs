@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
+import { remarkHeadingId } from 'remark-custom-heading-id';
 import rehypeKatex from 'rehype-katex';
 import { mathMacros } from './src/lib/math-macros.mjs';
 
@@ -11,7 +12,7 @@ export default defineConfig({
   integrations: [sitemap()],
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkMath],
+      remarkPlugins: [remarkMath, remarkHeadingId],
       rehypePlugins: [[rehypeKatex, { macros: mathMacros }]],
     }),
   },
