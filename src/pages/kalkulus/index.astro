@@ -4,9 +4,6 @@ import Icon from '../../components/Icon.astro';
 ---
 
 <BaseLayout title="Kalkulus 1 Practice Portal" description="Interactive problem viewer and question bank for CSGE601012, Short Semester 2026.">
-  <link rel="stylesheet" href="https://tikzjax.com/v1/tikzjax.css" />
-  <script is:inline src="https://tikzjax.com/v1/tikzjax.js"></script>
-
   <div class="kalkulus" id="kalkulus-app">
     <button id="kalkulus-menu-toggle" class="kalkulus-menu-toggle" aria-label="Toggle menu">
       <Icon name="menu" size={20} />
@@ -28,7 +25,7 @@ import Icon from '../../components/Icon.astro';
 
     <div id="kalkulus-overlay" class="kalkulus-overlay"></div>
 
-    <main class="kalkulus-main">
+    <div class="kalkulus-main">
       <header class="kalkulus-header">
         <div>
           <h2 id="kalkulus-active-title" class="kalkulus-active-title">Memuat data…</h2>
@@ -62,7 +59,7 @@ import Icon from '../../components/Icon.astro';
           <p>Memuat dan merender soal matematika…</p>
         </div>
       </section>
-    </main>
+    </div>
   </div>
 </BaseLayout>
 
@@ -109,36 +106,6 @@ import Icon from '../../components/Icon.astro';
     display: flex;
     flex-direction: column;
     gap: 4px;
-  }
-  .kalkulus-pr-item {
-    padding: 10px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    border: 1px solid transparent;
-    transition:
-      background-color var(--duration-base) var(--ease-out),
-      border-color var(--duration-base) var(--ease-out),
-      padding-left var(--duration-base) var(--ease-out);
-  }
-  .kalkulus-pr-item:hover {
-    background: var(--color-raised);
-    padding-left: 16px;
-  }
-  .kalkulus-pr-item.is-active {
-    background: var(--color-raised);
-    border-color: var(--color-border-emphasis);
-  }
-  .kalkulus-pr-item__num {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--color-accent);
-  }
-  .kalkulus-pr-item__title {
-    font-size: 13.5px;
-    color: var(--color-text);
   }
   .kalkulus-sidebar__footer {
     margin: auto 0 0;
@@ -322,6 +289,39 @@ import Icon from '../../components/Icon.astro';
 </style>
 
 <style is:global>
+  .kalkulus-pr-item {
+    width: 100%;
+    background: transparent;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border: 1px solid transparent;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out),
+      padding-left var(--duration-base) var(--ease-out);
+  }
+  .kalkulus-pr-item:hover {
+    background: var(--color-raised);
+    padding-left: 16px;
+  }
+  .kalkulus-pr-item.is-active {
+    background: var(--color-raised);
+    border-color: var(--color-border-emphasis);
+  }
+  .kalkulus-pr-item__num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-accent);
+  }
+  .kalkulus-pr-item__title {
+    font-size: 13.5px;
+    color: var(--color-text);
+  }
   /* Rendering for the kalkulus content injected from problems_data.json */
   .topic-section {
     margin-bottom: 32px;
@@ -400,6 +400,14 @@ import Icon from '../../components/Icon.astro';
   .tikz-container {
     margin: 16px 0;
     overflow-x: auto;
+  }
+  .tikz-container img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    padding: 10px;
+    background: white;
+    border-radius: 4px;
   }
   .highlight-pulse {
     animation: kalkulus-pulse 1.6s ease;

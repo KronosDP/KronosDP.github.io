@@ -10,7 +10,7 @@ interface Props {
 const {
   title,
   description = 'Darrel Danadyaksa Poli: Software Engineer, AI Engineer, & AI Researcher.',
-  path = Astro.url.pathname,
+  path = Astro.url.pathname === '/404/' ? '/404.html' : Astro.url.pathname,
 } = Astro.props;
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://kronosdp.github.io';

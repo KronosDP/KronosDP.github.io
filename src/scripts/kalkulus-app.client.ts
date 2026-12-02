@@ -1,9 +1,3 @@
-// Client-side logic for the Kalkulus 1 Practice Portal.
-// Ported from the standalone kalkulus/app.js SPA: same sidebar/search/mode
-// behavior and the same TikZJax re-injection trick (innerHTML doesn't
-// execute <script> tags, so a fresh one is built after each render), but
-// MathJax is replaced with client-side KaTeX auto-render to match the rest
-// of the site's build-time KaTeX, and markup/classes target the new design.
 import renderMathInElement from 'katex/contrib/auto-render';
 import { mathMacros } from '../lib/math-macros.mjs';
 
@@ -87,8 +81,19 @@ async function init() {
     parseUrlHash();
     renderContent();
   } catch (error) {
-    contentEl.innerHTML = `<div class="empty-state"><h3>Terjadi Kesalahan</h3><p>${error instanceof Error ? error.message : String(error)}</p></div>`;
+    showEmptyState('Terjadi Kesalahan', error instanceof Error ? error.message : String(error));
   }
+}
+
+function showEmptyState(title: string, message: string) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'empty-state';
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  const detail = document.createElement('p');
+  detail.textContent = message;
+  wrapper.append(heading, detail);
+  contentEl.replaceChildren(wrapper);
 }
 
 function renderSidebar() {
@@ -96,17 +101,20 @@ function renderSidebar() {
   prListEl.innerHTML = '';
   for (const pr of state.data.prs) {
     const li = document.createElement('li');
-    li.className = `kalkulus-pr-item ${pr.pr_number === state.activePR ? 'is-active' : ''}`;
-    li.dataset.pr = String(pr.pr_number);
-    li.innerHTML = `<span class="kalkulus-pr-item__num">PR ${pr.pr_number}</span><span class="kalkulus-pr-item__title">${pr.pr_title}</span>`;
-    li.addEventListener('click', () => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `kalkulus-pr-item ${pr.pr_number === state.activePR ? 'is-active' : ''}`;
+    button.dataset.pr = String(pr.pr_number);
+    button.innerHTML = `<span class="kalkulus-pr-item__num">PR ${pr.pr_number}</span><span class="kalkulus-pr-item__title">${pr.pr_title}</span>`;
+    button.addEventListener('click', () => {
       document.querySelectorAll('.kalkulus-pr-item').forEach((n) => n.classList.remove('is-active'));
-      li.classList.add('is-active');
+      button.classList.add('is-active');
       state.activePR = pr.pr_number;
       closeMobileSidebar();
       clearSearch();
       renderContent();
     });
+    li.appendChild(button);
     prListEl.appendChild(li);
   }
 }
@@ -135,12 +143,16 @@ function renderContentInner() {
 
   contentEl.innerHTML = '';
 
-  if (!pr.topics || pr.topics.length === 0) {
-    contentEl.innerHTML = `<div class="empty-state"><h3>Soal belum tersedia</h3><p>Materi untuk PR ini belum diunggah.</p></div>`;
+  const separate = state.mode === 'separate';
+  separateTabsEl.style.display = separate ? 'flex' : 'none';
+  tabProblemsBtn.classList.toggle('is-active', state.activeTab === 'problems');
+  tabSolutionsBtn.classList.toggle('is-active', state.activeTab === 'solutions');
+  if (pr.topics.length === 0) {
+    showEmptyState('Soal belum tersedia', 'Materi untuk PR ini belum diunggah.');
     return;
   }
 
-  let topics: Topic[] = JSON.parse(JSON.stringify(pr.topics));
+  let topics = pr.topics.map((topic, index) => ({ ...topic, number: index + 1 }));
   if (state.searchQuery) {
     const query = state.searchQuery.toLowerCase();
     topics = topics
@@ -156,32 +168,31 @@ function renderContentInner() {
       .filter((t) => t.problems.length > 0 || t.topic_name.toLowerCase().includes(query));
 
     if (topics.length === 0) {
-      contentEl.innerHTML = `<div class="empty-state"><h3>Pencarian tidak ditemukan</h3><p>Tidak ada soal atau solusi yang cocok dengan kata kunci "${state.searchQuery}".</p></div>`;
+      showEmptyState('Pencarian tidak ditemukan', `Tidak ada soal atau solusi yang cocok dengan kata kunci "${state.searchQuery}".`);
       return;
     }
   }
 
-  if (state.mode === 'inline') {
-    separateTabsEl.style.display = 'none';
-    for (const [tIdx, topic] of topics.entries()) {
+  if (!separate) {
+    for (const topic of topics) {
       const section = document.createElement('div');
       section.className = 'topic-section';
-      section.innerHTML = `<header class="topic-header"><h3 class="topic-title">Topik ${tIdx + 1}: ${topic.topic_name}</h3><span class="topic-points">${topic.points} Poin</span></header>`;
+      section.innerHTML = `<header class="topic-header"><h3 class="topic-title">Topik ${topic.number}: ${topic.topic_name}</h3><span class="topic-points">${topic.points} Poin</span></header>`;
       const list = document.createElement('div');
       list.className = 'card-list';
 
       for (const prob of topic.problems) {
-        const pId = `prob-pr${pr.pr_number}-t${tIdx + 1}-p${prob.id}`;
-        const sId = `sol-pr${pr.pr_number}-t${tIdx + 1}-p${prob.id}`;
+        const pId = `prob-pr${pr.pr_number}-t${topic.number}-p${prob.id}`;
+        const sId = `sol-pr${pr.pr_number}-t${topic.number}-p${prob.id}`;
         const wrapper = document.createElement('div');
         wrapper.innerHTML = `
           <div class="problem-card" id="${pId}">
-            <div class="card-header"><span class="card-label">Soal ${pr.pr_number}.${prob.id}</span><button class="card-btn toggle-sol-btn" data-target="${sId}">Tampilkan Solusi</button></div>
+            <div class="card-header"><span class="card-label">Soal ${topic.number}.${prob.id}</span><button class="card-btn toggle-sol-btn" data-target="${sId}">Tampilkan Solusi</button></div>
             <div class="card-body">${wrapBareMathEnvironments(prob.problem_html)}</div>
           </div>
           <div class="solution-collapse" id="${sId}">
             <div class="solution-card">
-              <div class="card-header"><span class="card-label">Solusi Soal ${pr.pr_number}.${prob.id}</span><button class="card-btn card-btn-teal hide-sol-btn" data-target="${sId}">Sembunyikan</button></div>
+              <div class="card-header"><span class="card-label">Solusi Soal ${topic.number}.${prob.id}</span><button class="card-btn card-btn-teal hide-sol-btn" data-target="${sId}">Sembunyikan</button></div>
               <div class="card-body">${wrapBareMathEnvironments(prob.solution_html)}</div>
             </div>
           </div>`;
@@ -192,25 +203,21 @@ function renderContentInner() {
     }
     setupInlineToggles();
   } else {
-    separateTabsEl.style.display = 'flex';
-    tabProblemsBtn.classList.toggle('is-active', state.activeTab === 'problems');
-    tabSolutionsBtn.classList.toggle('is-active', state.activeTab === 'solutions');
-
-    for (const [tIdx, topic] of topics.entries()) {
+    for (const topic of topics) {
       const section = document.createElement('div');
       section.className = 'topic-section';
-      section.innerHTML = `<header class="topic-header"><h3 class="topic-title">Topik ${tIdx + 1}: ${topic.topic_name}</h3><span class="topic-points">${topic.points} Poin</span></header>`;
+      section.innerHTML = `<header class="topic-header"><h3 class="topic-title">Topik ${topic.number}: ${topic.topic_name}</h3><span class="topic-points">${topic.points} Poin</span></header>`;
       const list = document.createElement('div');
       list.className = 'card-list';
 
       for (const prob of topic.problems) {
-        const pId = `prob-pr${pr.pr_number}-t${tIdx + 1}-p${prob.id}`;
-        const sId = `sol-pr${pr.pr_number}-t${tIdx + 1}-p${prob.id}`;
+        const pId = `prob-pr${pr.pr_number}-t${topic.number}-p${prob.id}`;
+        const sId = `sol-pr${pr.pr_number}-t${topic.number}-p${prob.id}`;
         const card = document.createElement('div');
         if (state.activeTab === 'problems') {
-          card.innerHTML = `<div class="problem-card" id="${pId}"><div class="card-header"><span class="card-label">Soal ${pr.pr_number}.${prob.id}</span><button class="card-btn jump-to-sol-btn" data-target-tab="solutions" data-target-id="${sId}">Lihat Solusi &rarr;</button></div><div class="card-body">${wrapBareMathEnvironments(prob.problem_html)}</div></div>`;
+          card.innerHTML = `<div class="problem-card" id="${pId}"><div class="card-header"><span class="card-label">Soal ${topic.number}.${prob.id}</span><button class="card-btn jump-to-sol-btn" data-target-tab="solutions" data-target-id="${sId}">Lihat Solusi &rarr;</button></div><div class="card-body">${wrapBareMathEnvironments(prob.problem_html)}</div></div>`;
         } else {
-          card.innerHTML = `<div class="solution-card" id="${sId}"><div class="card-header"><span class="card-label">Solusi Soal ${pr.pr_number}.${prob.id}</span><button class="card-btn card-btn-teal jump-to-prob-btn" data-target-tab="problems" data-target-id="${pId}">&larr; Kembali ke Soal</button></div><div class="card-body">${wrapBareMathEnvironments(prob.solution_html)}</div></div>`;
+          card.innerHTML = `<div class="solution-card" id="${sId}"><div class="card-header"><span class="card-label">Solusi Soal ${topic.number}.${prob.id}</span><button class="card-btn card-btn-teal jump-to-prob-btn" data-target-tab="problems" data-target-id="${pId}">&larr; Kembali ke Soal</button></div><div class="card-body">${wrapBareMathEnvironments(prob.solution_html)}</div></div>`;
         }
         list.appendChild(card);
       }
@@ -220,7 +227,7 @@ function renderContentInner() {
     setupSeparateJumpLinks();
   }
 
-  compileMathAndTikz();
+  renderMath();
 }
 
 function setupInlineToggles() {
@@ -266,7 +273,7 @@ function scrollToCard(cardId: string) {
   }, 150);
 }
 
-function compileMathAndTikz() {
+function renderMath() {
   renderMathInElement(contentEl, {
     delimiters: [
       { left: '$$', right: '$$', display: true },
@@ -276,16 +283,6 @@ function compileMathAndTikz() {
     ],
     macros: mathMacros,
     throwOnError: false,
-  });
-
-  contentEl.querySelectorAll<HTMLElement>('.tikz-container').forEach((container) => {
-    if (container.querySelector('svg')) return;
-    const tikzCode = container.dataset.tikz ?? '';
-    container.querySelectorAll('script').forEach((s) => s.remove());
-    const script = document.createElement('script');
-    script.type = 'text/tikz';
-    script.textContent = `\n${tikzCode}\n`;
-    container.appendChild(script);
   });
 }
 
@@ -308,6 +305,11 @@ function setupEventListeners() {
     renderContent();
   });
 
+  window.addEventListener('hashchange', () => {
+    clearSearch();
+    parseUrlHash();
+    renderContent();
+  });
   menuToggleEl.addEventListener('click', toggleMobileSidebar);
   overlayEl.addEventListener('click', closeMobileSidebar);
 }
@@ -344,26 +346,25 @@ function closeMobileSidebar() {
 function parseUrlHash() {
   const hash = window.location.hash;
   if (!hash) return;
-  const cardMatch = hash.match(/^#(prob|sol)-pr([1-6])-t([0-9]+)-p([0-9]+)/);
-  const prMatch = hash.match(/^#pr([1-6])/);
+  const cardMatch = hash.match(/^#(prob|sol)-pr(\d+)-t([0-9]+)-p([0-9]+)$/);
+  const prMatch = hash.match(/^#pr(\d+)$/);
 
+  const number = Number(cardMatch?.[2] ?? prMatch?.[1]);
+  if (!state.data?.prs.some((pr) => pr.pr_number === number)) return;
+  state.activePR = number;
+  highlightActivePr();
   if (cardMatch) {
-    const [, kind, prNum] = cardMatch;
-    state.activePR = parseInt(prNum, 10);
+    const [, kind] = cardMatch;
     state.mode = 'separate';
     state.activeTab = kind === 'prob' ? 'problems' : 'solutions';
     modeInlineBtn.classList.remove('is-active');
     modeSeparateBtn.classList.add('is-active');
-    highlightActivePr();
     scrollToCard(hash.substring(1));
-  } else if (prMatch) {
-    state.activePR = parseInt(prMatch[1], 10);
-    highlightActivePr();
   }
 }
 
 function highlightActivePr() {
-  document.querySelectorAll<HTMLLIElement>('.kalkulus-pr-item').forEach((elem) => {
+  document.querySelectorAll<HTMLButtonElement>('.kalkulus-pr-item').forEach((elem) => {
     elem.classList.toggle('is-active', Number(elem.dataset.pr) === state.activePR);
   });
 }
