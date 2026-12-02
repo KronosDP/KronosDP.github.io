@@ -236,17 +236,19 @@ const research = (await getCollection('research'))[0];
 <script>
   const btn = document.getElementById('copy-email-btn');
   const label = document.getElementById('copy-email-label');
+  const original = label?.textContent ?? 'copy';
+  let resetFeedback: ReturnType<typeof setTimeout>;
   btn?.addEventListener('click', async () => {
     const email = btn.getAttribute('data-email');
     if (!email || !label) return;
     try {
       await navigator.clipboard.writeText(email);
-      const original = label.textContent;
+      clearTimeout(resetFeedback);
       label.textContent = 'copied!';
       label.classList.remove('pop-feedback');
       void label.offsetWidth; // restart the animation if clicked again quickly
       label.classList.add('pop-feedback');
-      setTimeout(() => {
+      resetFeedback = setTimeout(() => {
         label.textContent = original;
       }, 1800);
     } catch {

@@ -24,7 +24,7 @@ function isActive(href: string) {
 }
 ---
 
-<header class="masthead">
+<header class="masthead" lang="en">
   <div class="masthead__inner container">
     <a href="/" class="masthead__brand">Darrel Danadyaksa Poli<span class="masthead__brand-dot">.</span></a>
 
@@ -43,7 +43,7 @@ function isActive(href: string) {
         <a href="https://github.com/KronosDP" class="masthead__social-icon" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><Icon name="github" size={15} /></a>
         <a href="https://www.linkedin.com/in/darrel-danadyaksa-poli/" class="masthead__social-icon" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" size={15} /></a>
       </div>
-      <a href="/cv/resume-ai.pdf" class="btn btn--primary btn--nav" data-analytics="download_pdf" download>
+      <a href="/cv/resume-ai.pdf" class="btn btn--primary btn--nav" aria-label="Download CV" data-analytics="download_pdf" download>
         <Icon name="download" size={13} /><span>Download CV</span>
       </a>
       <button class="masthead__toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
@@ -209,7 +209,7 @@ function isActive(href: string) {
     transform: rotate(0) scale(1);
   }
   .masthead__mobile-nav {
-    display: flex;
+    display: none;
     flex-direction: column;
     border-top: 1px solid var(--color-border);
     background: var(--color-canvas);
@@ -250,6 +250,9 @@ function isActive(href: string) {
   }
 
   @media (max-width: 900px) {
+    .masthead__mobile-nav {
+      display: flex;
+    }
     .masthead__nav,
     .masthead__social {
       display: none;
@@ -269,9 +272,22 @@ function isActive(href: string) {
 <script>
   const toggle = document.getElementById('nav-toggle');
   const mobileNav = document.getElementById('mobile-nav');
+  function setMenuOpen(isOpen: boolean) {
+    mobileNav?.classList.toggle('is-open', isOpen);
+    toggle?.setAttribute('aria-expanded', String(isOpen));
+    toggle?.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+  }
   toggle?.addEventListener('click', () => {
-    const isOpen = mobileNav?.classList.toggle('is-open');
-    toggle.setAttribute('aria-expanded', String(Boolean(isOpen)));
+    setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+  window.matchMedia('(max-width: 900px)').addEventListener('change', ({ matches }) => {
+    if (!matches) setMenuOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false);
+      toggle.focus();
+    }
   });
 
   const header = document.querySelector('.masthead');

@@ -4,16 +4,17 @@ import BaseLayout from './BaseLayout.astro';
 interface Props {
   title: string;
   description?: string;
+  lang?: 'en' | 'id';
   eyebrow: string;
   meta?: string;
   backHref: string;
   backLabel: string;
 }
 
-const { title, description, eyebrow, meta, backHref, backLabel } = Astro.props;
+const { title, description, lang, eyebrow, meta, backHref, backLabel } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} lang={lang}>
   <article class="container article">
     <a href={backHref} class="article__back">← {backLabel}</a>
     <div data-reveal>

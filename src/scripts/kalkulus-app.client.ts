@@ -109,9 +109,9 @@ function renderSidebar() {
     button.dataset.pr = String(pr.pr_number);
     button.innerHTML = `<span class="kalkulus-pr-item__num">PR ${pr.pr_number}</span><span class="kalkulus-pr-item__title">${pr.pr_title}</span>`;
     button.addEventListener('click', () => {
-      document.querySelectorAll('.kalkulus-pr-item').forEach((n) => n.classList.remove('is-active'));
-      button.classList.add('is-active');
       state.activePR = pr.pr_number;
+      pushFragment('pr' + pr.pr_number);
+      highlightActivePr();
       if (drawer.open) drawer.close();
       clearSearch();
       renderContent();
@@ -259,10 +259,20 @@ function setupSeparateJumpLinks() {
   document.querySelectorAll<HTMLButtonElement>('.jump-to-sol-btn, .jump-to-prob-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.activeTab = btn.dataset.targetTab as Tab;
+      pushFragment(btn.dataset.targetId!);
       renderContent();
       scrollToCard(btn.dataset.targetId!);
     });
   });
+}
+
+function pushFragment(id: string) {
+  const hash = '#' + id;
+  if (location.hash !== hash) history.pushState(null, '', hash);
+}
+
+function clearCardFragment() {
+  if (/^#(?:prob|sol)-/.test(location.hash)) history.replaceState(null, '', '#pr' + state.activePR);
 }
 
 function scrollToCard(cardId: string) {
@@ -334,6 +344,7 @@ function setupEventListeners() {
 
 function setMode(mode: Mode) {
   if (state.mode === mode) return;
+  clearCardFragment();
   state.mode = mode;
   modeInlineBtn.classList.toggle('is-active', mode === 'inline');
   modeSeparateBtn.classList.toggle('is-active', mode === 'separate');
@@ -342,6 +353,7 @@ function setMode(mode: Mode) {
 
 function setTab(tab: Tab) {
   if (state.activeTab === tab) return;
+  clearCardFragment();
   state.activeTab = tab;
   renderContent();
 }
@@ -354,11 +366,10 @@ function clearSearch() {
 
 function parseUrlHash() {
   const hash = window.location.hash;
-  if (!hash) return;
   const cardMatch = hash.match(/^#(prob|sol)-pr(\d+)-t([0-9]+)-p([0-9]+)$/);
   const prMatch = hash.match(/^#pr(\d+)$/);
 
-  const number = Number(cardMatch?.[2] ?? prMatch?.[1]);
+  const number = hash ? Number(cardMatch?.[2] ?? prMatch?.[1]) : 1;
   if (!state.data?.prs.some((pr) => pr.pr_number === number)) return;
   state.activePR = number;
   highlightActivePr();

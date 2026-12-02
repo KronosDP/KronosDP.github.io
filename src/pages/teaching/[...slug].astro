@@ -13,16 +13,17 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const { data } = entry;
-const dateStr = data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const dateStr = data.date.toLocaleDateString(data.lang, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Jakarta' });
 ---
 
 <ArticleLayout
   title={data.title}
+  lang={data.lang}
   description={data.excerpt}
   eyebrow={data.type.toLowerCase()}
   meta={`${data.venue} · ${dateStr}`}
   backHref="/teaching/"
-  backLabel="all teaching material"
+  backLabel={data.lang === 'id' ? 'semua materi kuliah' : 'all teaching material'}
 >
   <Content />
 </ArticleLayout>

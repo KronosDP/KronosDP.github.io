@@ -93,6 +93,7 @@ const teaching = defineCollection({
   schema: z.object({
     title: z.string(),
     slug: z.string(), // preserves the old /:collection/:path/ URL, date prefix included
+    lang: z.enum(['id', 'en']).default('id'),
     type: z.string(),
     venue: z.string(),
     date: z.coerce.date(),

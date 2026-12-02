@@ -16,9 +16,10 @@ import Lightbox from '../components/Lightbox.astro';
 interface Props {
   title: string;
   description?: string;
+  lang?: 'en' | 'id';
 }
 
-const { title, description } = Astro.props;
+const { title, description, lang = 'en' } = Astro.props;
 
 const GA_ID = 'G-QTL7K64TDM';
 // Microsoft Clarity: session replay + heatmaps, to see *how* people read these
@@ -28,7 +29,7 @@ const CLARITY_ID = 'yirupml2ix';
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang={lang} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -69,7 +70,7 @@ const CLARITY_ID = 'yirupml2ix';
     </script>
   </head>
   <body>
-    <a href="#main" class="visually-hidden">Skip to content</a>
+    <a href="#main" class="visually-hidden" lang="en">Skip to content</a>
     <slot name="intro" />
     <Masthead />
     <main id="main" tabindex="-1">
