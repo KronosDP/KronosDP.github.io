@@ -1,0 +1,129 @@
+import { test, expect } from './site-test';
+
+const ensemble = '/teaching/2026-08-18-ensemble-learning-and-explainable-ai/';
+const weekOne = '/teaching/2024-02-10-Week-1/';
+
+test('long articles are readable on arrival and after scrolling', async ({ page }) => {
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 768 });
+    for (const path of [ensemble + '#daftar-isi', weekOne]) {
+      await page.goto(path);
+      const prose = page.locator('.article__prose');
+      await expect(prose).toHaveCSS('opacity', '1');
+      await prose.locator('p').last().scrollIntoViewIfNeeded();
+      await expect(prose).toHaveCSS('opacity', '1');
+    }
+  }
+});
+
+test('contact details and teaching content fit a phone', async ({ page }) => {
+  const paths = ['/contact/', '/teaching/2023-10-25-rvu-bagian-3/',
+    '/teaching/2024-01-01-luas-dan-keliling-lingkaran/',
+    '/teaching/2026-06-19-kalkulus-1-sp-portal/', ensemble];
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of paths) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(pageWidth, path + ' at ' + width + 'px').toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test('research navigation opens the named write-ups', async ({ page }) => {
+  const research = '/projects/sequence-model-capacity-regular-languages/';
+  for (const [label, slug] of [
+    ['previous', 'multimodal-emotion-detection'],
+    ['next', 'speaker-verification-distilled'],
+  ]) {
+    await page.goto(research);
+    const link = page.locator('.case-study__pager-link').filter({ hasText: label });
+    const title = await link.locator('.case-study__pager-title').innerText();
+    await link.click();
+    await expect(page).toHaveURL(new RegExp('/projects/' + slug + '/$'));
+    await expect(page.locator('h1')).toHaveText(title);
+  }
+});
+
+test('the image viewer contains and restores keyboard focus', async ({ page }) => {
+  await page.goto('/talks/');
+  const image = page.locator('.talk-card__figure img').first();
+  const link = page.locator('a.talk-card').first();
+  const dialog = page.getByRole('dialog', { name: 'Enlarged image' });
+  const close = dialog.getByRole('button', { name: 'Close image' });
+  await image.click();
+  await expect(close).toBeFocused();
+  for (const key of ['Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    await expect(close).toBeFocused();
+  }
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(close).toBeFocused();
+  await close.click();
+  await expect(link).toBeFocused();
+});
+
+test('the homework drawer skips hidden controls and returns focus when dismissed', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/kalkulus/');
+  const toggle = page.locator('#kalkulus-menu-toggle');
+  const dialog = page.getByRole('dialog', { name: 'Daftar pekerjaan rumah' });
+  await expect(page.locator('.problem-card').first()).toBeVisible();
+  await toggle.focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#kalkulus-download-problem')).toBeFocused();
+  await toggle.click();
+  await expect(dialog.getByRole('button', { name: 'Tutup menu' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('link')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await dialog.locator('[data-pr="6"]').click();
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('#kalkulus-active-title')).toContainText('PR 6');
+  await toggle.click();
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await expect(dialog).toHaveCount(0);
+  await page.locator('#kalkulus-sidebar [data-pr="1"]').click();
+  await expect(page.locator('#kalkulus-active-title')).toContainText('PR 1');
+});
+
+test('all six homework sets render equations and prose without TeX commands', async ({ page }) => {
+  await page.goto('/kalkulus/');
+  let exercises = 0;
+  for (let number = 1; number <= 6; number++) {
+    await page.locator('#kalkulus-sidebar [data-pr="' + number + '"]').click();
+    await expect(page.locator('#kalkulus-active-title')).toContainText('PR ' + number);
+    const portal = page.locator('#kalkulus-content');
+    await expect(portal.locator('.katex-error, .katex [mathcolor="#cc0000"]')).toHaveCount(0);
+    const leaks = await portal.locator('.card-body').evaluateAll(cards => cards.flatMap(card => {
+      const copy = card.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('.katex').forEach(math => math.remove());
+      return copy.textContent?.match(/\\(?:[a-zA-Z]+|\\)/g) ?? [];
+    }));
+    expect(leaks, 'Homework set ' + number).toEqual([]);
+    exercises += await portal.locator('.problem-card').count();
+    if (number === 5) {
+      await expect(portal.locator('#sol-pr5-t1-p1 ul li')).toHaveCount(2);
+      await expect(portal.locator('#sol-pr5-t5-p1 table tbody tr')).toHaveCount(5);
+    }
+  }
+  expect(exercises).toBe(124);
+});
+
+test('the CV, homepage, and structured data give the same Gemastik years', async ({ page }) => {
+  await page.goto('/cv/');
+  const award = page.locator('.cv-awards__row').filter({ hasText: 'Gemastik' });
+  const years = await award.locator('.cv-awards__year').innerText();
+  expect(years).toBe('2023 & 2024');
+  await page.goto('/');
+  await expect(page.getByText('Gemastik national finalist, ' + years, { exact: true })).toBeVisible();
+  const profile = await page.locator('script[type="application/ld+json"]').textContent();
+  const person = JSON.parse(profile!)['@graph'].find((entry: { '@type': string }) => entry['@type'] === 'Person');
+  expect(person.award).toContain('Gemastik national Top 10 finalist, ' + years);
+});

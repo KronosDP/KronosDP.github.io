@@ -1,11 +1,4 @@
-import { expect, test } from '@playwright/test';
-
-test.beforeEach(async ({ page, baseURL }) => {
-  // Exercise the built artifact without sending test traffic to analytics providers.
-  await page.route('**/*', route =>
-    new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort(),
-  );
-});
+import { test, expect } from './site-test';
 
 test('set 6 opens from a deep link and exposes every exercise and both PDFs', async ({ page }) => {
   await page.goto('/kalkulus/#pr6');

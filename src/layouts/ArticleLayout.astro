@@ -21,7 +21,7 @@ const { title, description, eyebrow, meta, backHref, backLabel } = Astro.props;
       <h1 class="article__title">{title}</h1>
       {meta && <p class="article__meta">{meta}</p>}
     </div>
-    <div class="article__prose" data-reveal style="--reveal-delay: 90ms;">
+    <div class="article__prose">
       <slot />
     </div>
   </article>
@@ -59,9 +59,16 @@ const { title, description, eyebrow, meta, backHref, backLabel } = Astro.props;
 
 <style is:global>
   .article__prose {
+    overflow-wrap: anywhere;
     font-size: 16px;
     line-height: 1.75;
     color: var(--color-muted);
+  }
+  .article__prose table,
+  .article__prose .katex-display {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
   }
   .article__prose h2 {
     font-family: var(--font-mono);

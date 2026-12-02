@@ -5,7 +5,7 @@ import Icon from '../../components/Icon.astro';
 
 <BaseLayout title="Kalkulus 1 Practice Portal" description="Interactive problem viewer and question bank for CSGE601012, Short Semester 2026.">
   <div class="kalkulus" id="kalkulus-app">
-    <button id="kalkulus-menu-toggle" class="kalkulus-menu-toggle" aria-label="Toggle menu">
+    <button id="kalkulus-menu-toggle" class="kalkulus-menu-toggle" type="button" aria-label="Buka daftar pekerjaan rumah" aria-haspopup="dialog" aria-controls="kalkulus-drawer" aria-expanded="false">
       <Icon name="menu" size={20} />
     </button>
 
@@ -23,7 +23,9 @@ import Icon from '../../components/Icon.astro';
       <p class="kalkulus-sidebar__footer">Dibuat untuk persiapan Kuis, UTS, dan UAS Kalkulus 1 SP 2026.</p>
     </aside>
 
-    <div id="kalkulus-overlay" class="kalkulus-overlay"></div>
+    <dialog id="kalkulus-drawer" class="kalkulus-drawer" aria-label="Daftar pekerjaan rumah">
+      <button id="kalkulus-drawer-close" class="kalkulus-drawer-close" type="button" aria-label="Tutup menu">×</button>
+    </dialog>
 
     <div class="kalkulus-main">
       <header class="kalkulus-header">
@@ -114,8 +116,36 @@ import Icon from '../../components/Icon.astro';
     color: var(--color-muted);
   }
 
-  .kalkulus-overlay {
-    display: none;
+  .kalkulus-drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(280px, 100%);
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-text);
+    background: var(--color-surface);
+  }
+  .kalkulus-drawer::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+  }
+  :global(body:has(#kalkulus-drawer[open])) {
+    overflow: hidden;
+  }
+  .kalkulus-drawer-close {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    width: 40px;
+    height: 40px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    cursor: pointer;
   }
 
   .kalkulus-main {
@@ -255,32 +285,11 @@ import Icon from '../../components/Icon.astro';
       border: 1px solid var(--color-border);
       color: var(--color-text);
     }
-    .kalkulus-sidebar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 280px;
-      z-index: 50;
-      transform: translateX(-100%);
-      transition: transform var(--duration-slow) var(--ease-in-out);
+    .kalkulus > .kalkulus-sidebar {
+      display: none;
     }
-    .kalkulus-sidebar.is-open {
-      transform: translateX(0);
-    }
-    .kalkulus-overlay {
-      display: block;
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(0, 0, 0, 0.5);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity var(--duration-base) var(--ease-out);
-    }
-    .kalkulus-overlay.is-visible {
-      opacity: 1;
-      pointer-events: auto;
+    .kalkulus-drawer .kalkulus-sidebar {
+      min-height: 100%;
     }
     .kalkulus-main {
       padding: 24px var(--gutter-mobile);
