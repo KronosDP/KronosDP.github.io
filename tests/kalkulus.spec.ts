@@ -1,5 +1,69 @@
 import { test, expect } from './site-test';
 
+for (const width of [320, 390]) {
+  test('homework questions and solutions fit a ' + width + 'px phone', async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (let set = 1; set <= 6; set++) {
+      await page.goto('/kalkulus/#sol-pr' + set + '-t1-p1');
+      const solution = page.locator('#sol-pr' + set + '-t1-p1 .card-body');
+      await expect(solution).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      if (set === 4) {
+        const horizontalScroll = await solution.evaluate(card => {
+          card.scrollLeft = card.scrollWidth;
+          return card.scrollLeft;
+        });
+        expect(horizontalScroll).toBeGreaterThan(0);
+      }
+      await page.locator('#kalkulus-tab-problems').click();
+      await expect(page.locator('.problem-card').first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+}
+
+test('homework selection survives refresh, Back and Forward', async ({ page }) => {
+  await page.goto('/kalkulus/');
+  const title = page.locator('#kalkulus-active-title');
+  await page.locator('[data-pr="6"]').click();
+  await expect(page).toHaveURL(/#pr6$/);
+  await page.locator('[data-pr="2"]').click();
+  await expect(page).toHaveURL(/#pr2$/);
+  await page.reload();
+  await expect(title).toContainText('PR 2:');
+  await page.goBack();
+  await expect(title).toContainText('PR 6:');
+  await page.goBack();
+  await expect(title).toContainText('PR 1:');
+  await page.goForward();
+  await expect(title).toContainText('PR 6:');
+});
+
+test('the archive describes the right sets and serves the same PDFs as the portal', async ({ page, request }) => {
+  await page.goto('/teaching/2026-06-19-kalkulus-1-sp-portal/#arsip-pr');
+  const rows = page.getByRole('row').filter({ hasText: /PR [1-6]:/ });
+  await expect(rows).toHaveCount(6);
+  await expect(rows.nth(4)).not.toContainText('Persamaan Diferensial');
+  await expect(rows.nth(5)).toContainText('Persamaan Diferensial Terpisah');
+  const data = await (await request.get('/kalkulus/problems_data.json')).json();
+  for (const pr of data.prs) {
+    const links = rows.nth(pr.pr_number - 1).getByRole('link');
+    for (const [index, source] of [pr.pdf_url, pr.sol_pdf_url].entries()) {
+      const archiveURL = await links.nth(index).getAttribute('href');
+      const [archived, portal] = await Promise.all([
+        request.get(archiveURL!), request.get('/kalkulus/' + source),
+      ]);
+      expect(archived.status()).toBe(200);
+      expect(portal.status()).toBe(200);
+      expect(archived.headers()['content-type']).toContain('application/pdf');
+      const bytes = await archived.body();
+      expect(bytes.subarray(0, 5).toString()).toBe('%PDF-');
+      expect(bytes.equals(await portal.body())).toBe(true);
+    }
+  }
+});
+
 test('set 6 opens from a deep link and exposes every exercise and both PDFs', async ({ page }) => {
   await page.goto('/kalkulus/#pr6');
   await expect(page.locator('#kalkulus-active-title')).toContainText('PR 6');

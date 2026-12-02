@@ -3,6 +3,49 @@ import { test, expect } from './site-test';
 const ensemble = '/teaching/2026-08-18-ensemble-learning-and-explainable-ai/';
 const weekOne = '/teaching/2024-02-10-Week-1/';
 
+test('the mobile header names its download and closes the menu on resize or Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/contact/');
+  const header = page.getByRole('banner');
+  await expect(header.getByRole('link', { name: 'Download CV' })).toBeVisible();
+  const toggle = header.getByRole('button', { name: 'Open menu' });
+  const menu = header.getByRole('navigation', { name: 'Primary, mobile' });
+  await toggle.click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await toggle.click();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(menu).toBeHidden();
+  await expect(header.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeHidden();
+});
+
+test('teaching pages and the shared header identify their spoken languages', async ({ page }) => {
+  for (const [path, lang] of [
+    ['/kalkulus/', 'id'], [ensemble, 'id'], [weekOne, 'id'],
+    ['/teaching/2023-11-08-OS-cheatsheet/', 'en'], ['/teaching/2023-12-19-before-uas/', 'en'],
+    ['/teaching/', 'en'],
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.getByRole('banner')).toHaveAttribute('lang', 'en');
+  }
+});
+
+test('copying the email twice clears the feedback after the last click', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+  });
+  await page.goto('/contact/');
+  const label = page.locator('#copy-email-label');
+  await page.locator('#copy-email-btn').dblclick();
+  await expect(label).toHaveText('copied!');
+  await expect(label).toHaveText('copy');
+});
+
 test('long articles are readable on arrival and after scrolling', async ({ page }) => {
   for (const width of [390, 1366]) {
     await page.setViewportSize({ width, height: 768 });
@@ -126,4 +169,8 @@ test('the CV, homepage, and structured data give the same Gemastik years', async
   const profile = await page.locator('script[type="application/ld+json"]').textContent();
   const person = JSON.parse(profile!)['@graph'].find((entry: { '@type': string }) => entry['@type'] === 'Person');
   expect(person.award).toContain('Gemastik national Top 10 finalist, ' + years);
+  await expect(page.locator('.hero__main .eyebrow')).toContainText('featured research · NVIDIA · AI Research Intern · Jan-Jun 2025');
+  const employers = (person.worksFor ?? []).map((org: { name: string }) => org.name);
+  expect(employers).not.toContain('NVIDIA');
+  expect(employers).not.toContain('Meeting.ai');
 });

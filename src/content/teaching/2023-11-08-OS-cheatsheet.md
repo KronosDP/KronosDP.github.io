@@ -1,6 +1,7 @@
 ---
 title: 'OS: Cheatsheet for Making Tarball and Copy TO OS1'
 slug: 2023-11-08-OS-cheatsheet
+lang: en
 type: Course Material
 venue: University of Indonesia
 course: Operating Systems

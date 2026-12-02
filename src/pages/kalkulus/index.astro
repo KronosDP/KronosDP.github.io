@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 ---
 
-<BaseLayout title="Kalkulus 1 Practice Portal" description="Interactive problem viewer and question bank for CSGE601012, Short Semester 2026.">
+<BaseLayout lang="id" title="Portal Latihan Kalkulus 1" description="Kumpulan soal dan pembahasan interaktif CSGE601012, Semester Pendek 2026.">
   <div class="kalkulus" id="kalkulus-app">
     <button id="kalkulus-menu-toggle" class="kalkulus-menu-toggle" type="button" aria-label="Buka daftar pekerjaan rumah" aria-haspopup="dialog" aria-controls="kalkulus-drawer" aria-expanded="false">
       <Icon name="menu" size={20} />
@@ -47,7 +47,7 @@ import Icon from '../../components/Icon.astro';
         <div class="kalkulus-search">
           <Icon name="external" size={14} class="kalkulus-search__icon" />
           <input type="text" id="kalkulus-search-input" placeholder="Cari topik atau soal..." aria-label="Cari soal" />
-          <button id="kalkulus-clear-search" class="kalkulus-clear-search" style="display: none;" aria-label="Clear search">×</button>
+          <button id="kalkulus-clear-search" class="kalkulus-clear-search" style="display: none;" aria-label="Hapus pencarian">×</button>
         </div>
       </section>
 
@@ -399,9 +399,15 @@ import Icon from '../../components/Icon.astro';
     border-color: var(--color-border-emphasis);
   }
   .card-body {
+    overflow-x: auto;
+    overflow-wrap: break-word;
     font-size: 14.5px;
     line-height: 1.7;
     color: var(--color-muted);
+  }
+  .card-body .katex-display > .katex {
+    width: max-content;
+    min-width: 100%;
   }
   .card-body strong {
     color: var(--color-text);

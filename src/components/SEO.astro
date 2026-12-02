@@ -1,7 +1,5 @@
 ---
 import { gemastikFinalistYears } from '../lib/awards';
-// Ports _includes/seo.html's hand-written schema.org JSON-LD verbatim --
-// real, non-obvious SEO work from the Jekyll site worth keeping exactly.
 interface Props {
   title: string;
   description?: string;
@@ -35,10 +33,6 @@ const jsonLd = {
       url: siteUrl,
       email: 'mailto:darrel.danadyaksa19@gmail.com',
       jobTitle: 'Software Engineer & AI Researcher',
-      worksFor: [
-        { '@type': 'Organization', name: 'NVIDIA' },
-        { '@type': 'Organization', name: 'Meeting.ai' },
-      ],
       alumniOf: {
         '@type': 'CollegeOrUniversity',
         name: 'University of Indonesia',
