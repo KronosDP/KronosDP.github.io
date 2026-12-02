@@ -1,4 +1,5 @@
 ---
+import { gemastikFinalistYears } from '../lib/awards';
 // Ports _includes/seo.html's hand-written schema.org JSON-LD verbatim --
 // real, non-obvious SEO work from the Jekyll site worth keeping exactly.
 interface Props {
@@ -51,7 +52,7 @@ const jsonLd = {
       ],
       award: [
         'Satria Data 2025 multimodal emotion & journaling system: 0.70 micro-F1 (text ablation)',
-        'Gemastik national Top 10 finalist, 2024 & 2025',
+        `Gemastik national Top 10 finalist, ${gemastikFinalistYears}`,
         "Garuda Hacks 4.0 Honorable Mention, Tak Sendiri",
       ],
       sameAs: [

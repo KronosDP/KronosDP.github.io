@@ -1,4 +1,5 @@
 ---
+import { gemastikFinalistYears } from '../lib/awards';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
@@ -63,7 +64,7 @@ const research = (await getCollection('research'))[0];
   <section class="container section">
     <div class="stat-grid">
       <div data-reveal style="--reveal-delay: 0ms;"><StatCard value="0.70" label="micro-F1, text-modality ablation: Satria Data 2025 emotion & journaling system" /></div>
-      <div data-reveal style="--reveal-delay: 70ms;"><StatCard value="Top 10" label="Gemastik national finalist, 2023 & 2024" /></div>
+      <div data-reveal style="--reveal-delay: 70ms;"><StatCard value="Top 10" label={`Gemastik national finalist, ${gemastikFinalistYears}`} /></div>
       <div data-reveal style="--reveal-delay: 140ms;"><StatCard value="10+" label="concurrent ASR sessions stress-tested at Meeting.ai" /></div>
       <div data-reveal style="--reveal-delay: 210ms;"><StatCard value="5" label="university courses taught as Teaching Assistant at UI" /></div>
     </div>

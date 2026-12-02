@@ -127,15 +127,23 @@ Fenomena *Wisdom of Crowds* (Kebijaksanaan Kerumunan) pertama kali dicatat secar
 
 Secara formal, mari kita tinjau rata-rata dari $n$ buah model prediksi acak $X_1, X_2, \dots, X_n$, di mana masing-masing model memiliki variansi error $\sigma^2$ dan korelasi antar-error berpasangan sebesar $\rho$:
 
-$$\operatorname{Var}\left(\frac{1}{n} \sum_{i=1}^n X_i\right) = \frac{1}{n^2} \left( \sum_{i=1}^n \operatorname{Var}(X_i) + \sum_{i \neq j} \operatorname{Cov}(X_i, X_j) \right)$$
+$$
+\operatorname{Var}\left(\frac{1}{n} \sum_{i=1}^n X_i\right) = \frac{1}{n^2} \left( \sum_{i=1}^n \operatorname{Var}(X_i) + \sum_{i \neq j} \operatorname{Cov}(X_i, X_j) \right)
+$$
 
 Karena terdapat $n$ suku variansi $\sigma^2$ dan $n(n-1)$ suku kovariansi $\rho \sigma^2$:
 
-$$\operatorname{Var}\left(\bar{X}_n\right) = \frac{1}{n^2} \left[ n\sigma^2 + n(n-1)\rho \sigma^2 \right]$$
+$$
+\operatorname{Var}\left(\bar{X}_n\right) = \frac{1}{n^2} \left[ n\sigma^2 + n(n-1)\rho \sigma^2 \right]
+$$
 
-$$\operatorname{Var}\left(\bar{X}_n\right) = \frac{\sigma^2}{n} + \frac{n-1}{n} \rho \sigma^2 = \rho \sigma^2 + \frac{1 - \rho}{n}\sigma^2$$
+$$
+\operatorname{Var}\left(\bar{X}_n\right) = \frac{\sigma^2}{n} + \frac{n-1}{n} \rho \sigma^2 = \rho \sigma^2 + \frac{1 - \rho}{n}\sigma^2
+$$
 
-$$\boxed{\operatorname{Var}\left(\frac{1}{n}\sum_{i=1}^n X_i\right) = \rho\sigma^2 + \frac{1-\rho}{n}\sigma^2}$$
+$$
+\boxed{\operatorname{Var}\left(\frac{1}{n}\sum_{i=1}^n X_i\right) = \rho\sigma^2 + \frac{1-\rho}{n}\sigma^2}
+$$
 
 #### Analisis Persamaan:
 - Suku kanan $\frac{1-\rho}{n}\sigma^2 \to 0$ seiring bertambahnya jumlah model $n \to \infty$.
@@ -150,13 +158,19 @@ $$\boxed{\operatorname{Var}\left(\frac{1}{n}\sum_{i=1}^n X_i\right) = \rho\sigma
 Misalkan kita memiliki 3 model klasifikasi biner independen. Masing-masing model memiliki akurasi $p = 70\%$ ($0.70$) dan salah di tempat yang berbeda. Jika keputusan akhir diambil berdasarkan suara terbanyak (*majority vote*, minimal 2 dari 3 benar), berapa probabilitas ensemble benar?
 
 1. **Kasus 1: Ketiga model benar**
-   $$P(\text{semua benar}) = p^3 = 0.70^3 = 0.343$$
+   $$
+   P(\text{semua benar}) = p^3 = 0.70^3 = 0.343
+   $$
 
 2. **Kasus 2: Tepat dua model benar (dan satu salah)**
-   $$P(\text{tepat 2 benar}) = \binom{3}{2} p^2 (1-p) = 3 \times (0.70)^2 \times (0.30) = 3 \times 0.49 \times 0.30 = 0.441$$
+   $$
+   P(\text{tepat 2 benar}) = \binom{3}{2} p^2 (1-p) = 3 \times (0.70)^2 \times (0.30) = 3 \times 0.49 \times 0.30 = 0.441
+   $$
 
 3. **Total Probabilitas Ensemble Benar**:
-   $$P(\text{Ensemble Benar}) = 0.343 + 0.441 = \mathbf{0.784 \quad (78.4\%)}$$
+   $$
+   P(\text{Ensemble Benar}) = 0.343 + 0.441 = \mathbf{0.784 \quad (78.4\%)}
+   $$
 
 Penggabungan 3 model berkemampuan $70\%$ berhasil mendongkrak akurasi sistem menjadi **$78.4\%$** (+8.4% kenaikan bersih) murni karena independensi error.
 
@@ -202,7 +216,9 @@ Penurunan nilai $\rho$ ini jauh lebih bernilai dalam rumus variansi daripada sed
 
 Metode *Boosting* bekerja dengan memperbaiki galat secara bertahap:
 
-$$\hat{y}^{(m)} = \hat{y}^{(m-1)} + \eta \cdot h_m(x)$$
+$$
+\hat{y}^{(m)} = \hat{y}^{(m-1)} + \eta \cdot h_m(x)
+$$
 
 di mana $h_m(x)$ dilatih untuk memprediksi residual $r_i = y_i - \hat{y}_i^{(m-1)}$ dan $\eta$ adalah *learning rate*.
 
@@ -338,15 +354,21 @@ Prinsip dasar LIME (Ribeiro et al., 2016): **Meskipun fungsi keputusan global sa
 #### Formulasi Matematis LIME:
 Untuk menjelaskan prediksi titik $x$, LIME membuat sampel perturbasi acak $z \in \mathcal{Z}$, memprediksi output dengan *black-box* $f(z)$, dan memberikan bobot jarak eksponensial $\pi_x(z)$:
 
-$$\pi_x(z) = \exp\left( -\frac{D(x, z)^2}{2\sigma^2} \right)$$
+$$
+\pi_x(z) = \exp\left( -\frac{D(x, z)^2}{2\sigma^2} \right)
+$$
 
 Model penjelasan lokal $g(z) = z^\top \hat{\beta}$ diperoleh melalui minimisasi fungsi objektif:
 
-$$\xi(x) = \arg\min_{g \in \mathcal{G}} \sum_{z \in \mathcal{Z}} \pi_x(z) \left( f(z) - g(z) \right)^2 + \Omega(g)$$
+$$
+\xi(x) = \arg\min_{g \in \mathcal{G}} \sum_{z \in \mathcal{Z}} \pi_x(z) \left( f(z) - g(z) \right)^2 + \Omega(g)
+$$
 
 Solusi memiliki bentuk tertutup (*closed-form solution*) melalui **Weighted Least Squares (WLS)**:
 
-$$\boxed{\hat{\beta} = \left( Z^\top W Z + \lambda I \right)^{-1} Z^\top W y}$$
+$$
+\boxed{\hat{\beta} = \left( Z^\top W Z + \lambda I \right)^{-1} Z^\top W y}
+$$
 
 di mana vektor koefisien $\hat{\beta}$ adalah nilai kontribusi penjelasan lokal untuk setiap fitur.
 
@@ -375,12 +397,16 @@ SHAP (Lundberg & Lee, 2017) mengadopsi konsep **Shapley Values** dari teori perm
 - **Nilai Shapley ($\phi_i$)** $\to$ Nilai atribusi fitur ke-$i$.
 
 #### Rumus Eksak Shapley Value:
-$$\boxed{\phi_i(x) = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|! \, (|N| - |S| - 1)!}{|N|!} \left[ v(S \cup \{i\}) - v(S) \right]}$$
+$$
+\boxed{\phi_i(x) = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|! \, (|N| - |S| - 1)!}{|N|!} \left[ v(S \cup \{i\}) - v(S) \right]}
+$$
 
 #### Empat Sifat Unik (Aksioma) Shapley Values:
 Shapley membuktikan bahwa formulasi di atas adalah **satu-satunya metode pembagian** yang memenuhi 4 aksioma keadilan sekaligus:
 1. **Efficiency (Akurasi Lokal)**: Total kontribusi semua fitur sama persis dengan deviasi prediksi dari nilai rata-rata:
-   $$f(x) = \phi_0 + \sum_{i=1}^M \phi_i(x) \quad \text{di mana } \phi_0 = \mathbb{E}[f(X)]$$
+   $$
+   f(x) = \phi_0 + \sum_{i=1}^M \phi_i(x) \quad \text{di mana } \phi_0 = \mathbb{E}[f(X)]
+   $$
 2. **Symmetry**: Dua fitur yang memberikan kontribusi marjinal identik pada setiap subset akan mendapatkan nilai $\phi$ yang sama.
 3. **Dummy / Null Player**: Fitur yang tidak pernah mengubah nilai prediksi pada koalisi manapun akan mendapatkan $\phi_i = 0$.
 4. **Additivity**: Nilai penjelasan dari gabungan dua model adalah penjumlahan dari nilai penjelasan masing-masing model ($\phi_{f+g} = \phi_f + \phi_g$).
@@ -393,7 +419,9 @@ Menghitung Shapley value secara eksak membutuhkan evaluasi terhadap $2^p$ subset
 
 Namun untuk model berbasis pohon (*Tree Ensembles* seperti Random Forest, XGBoost, LightGBM, CatBoost), **TreeSHAP** mengeksploitasi struktur pohon keputusan sehingga mampu menghitung nilai Shapley eksak dalam waktu polinomial:
 
-$$\mathcal{O}\left( T \cdot L \cdot D^2 \right)$$
+$$
+\mathcal{O}\left( T \cdot L \cdot D^2 \right)
+$$
 
 di mana $T$ adalah jumlah pohon, $L$ adalah jumlah daun maksimum, dan $D$ adalah kedalaman pohon maksimum. Model ensemble yang tadinya paling sulit dijelaskan kini memiliki algoritma penjelas eksak tercepat!
 

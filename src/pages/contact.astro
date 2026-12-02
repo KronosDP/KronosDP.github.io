@@ -108,7 +108,7 @@ const research = (await getCollection('research'))[0];
   }
   .contact-method {
     display: grid;
-    grid-template-columns: 44px 1fr auto;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
     gap: 18px;
     align-items: center;
     padding: 20px 22px;
@@ -130,6 +130,7 @@ const research = (await getCollection('research'))[0];
     color: var(--color-accent);
   }
   .contact-method__text {
+    overflow-wrap: anywhere;
     display: block;
   }
   .contact-method__title {
@@ -226,7 +227,7 @@ const research = (await getCollection('research'))[0];
 
   @media (max-width: 900px) {
     .contact {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       padding: 40px var(--gutter-mobile);
     }
   }

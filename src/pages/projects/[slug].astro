@@ -27,8 +27,8 @@ export async function getStaticPaths() {
 const { kind, entry } = Astro.props;
 
 const allProjects = await getCollection('projects');
-function findTitle(slug?: string) {
-  return allProjects.find((p) => p.data.slug === slug)?.data.title;
+function findProject(slug?: string) {
+  return allProjects.find((p) => p.data.slug === slug)?.data;
 }
 
 const sections = [
@@ -40,8 +40,8 @@ const sections = [
 
 // Only used for kind === 'research'
 const researchData = kind === 'research' ? entry.data : null;
-const prevTitle = researchData ? findTitle(researchData.prevProjectSlug) : undefined;
-const nextTitle = researchData ? findTitle(researchData.nextProjectSlug) : undefined;
+const previousProject = researchData ? findProject(researchData.prevProjectSlug) : undefined;
+const nextProject = researchData ? findProject(researchData.nextProjectSlug) : undefined;
 
 // Only used for kind === 'writeup'
 const { Content } = kind === 'writeup' ? await render(entry) : { Content: null };
@@ -155,21 +155,21 @@ const writeupData = kind === 'writeup' ? entry.data : null;
         </aside>
       </div>
 
-      {(prevTitle || nextTitle) && (
+      {(previousProject?.writeupUrl || nextProject?.writeupUrl) && (
         <div class="case-study__pager">
           <div class="container case-study__pager-inner">
-            {prevTitle ? (
-              <a href="/projects/" class="case-study__pager-link">
+            {previousProject?.writeupUrl ? (
+              <a href={previousProject.writeupUrl} class="case-study__pager-link">
                 <span class="case-study__pager-label">← previous</span>
-                <span class="case-study__pager-title">{prevTitle}</span>
+                <span class="case-study__pager-title">{previousProject.title}</span>
               </a>
             ) : (
               <span />
             )}
-            {nextTitle ? (
-              <a href="/projects/" class="case-study__pager-link case-study__pager-link--next">
+            {nextProject?.writeupUrl ? (
+              <a href={nextProject.writeupUrl} class="case-study__pager-link case-study__pager-link--next">
                 <span class="case-study__pager-label">next →</span>
-                <span class="case-study__pager-title">{nextTitle}</span>
+                <span class="case-study__pager-title">{nextProject.title}</span>
               </a>
             ) : (
               <span />

@@ -8,6 +8,7 @@
 // _includes/footer/custom.html plus the kalkulus SPA's own richer macro set
 // from kalkulus/index.html (df/pdun/limit took two arguments there).
 export const mathMacros = {
+  '\\dif': '\\,\\mathrm{d}',
   '\\R': '\\mathbb{R}',
   '\\N': '\\mathbb{N}',
   '\\Z': '\\mathbb{Z}',

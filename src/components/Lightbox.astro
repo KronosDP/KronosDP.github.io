@@ -1,17 +1,13 @@
----
-// Click-to-zoom for site thumbnails/photos. Add a selector to ZOOMABLE_SELECTOR
-// (kept in sync with the script below) to make a new image class zoomable.
----
-
-<div id="lightbox" class="lightbox" aria-hidden="true">
+<span id="image-zoom-hint" hidden>Press Space to enlarge the image.</span>
+<dialog id="lightbox" class="lightbox" aria-label="Enlarged image">
   <button type="button" class="lightbox__close" id="lightbox-close" aria-label="Close image">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
       <line x1="18" y1="6" x2="6" y2="18"></line>
       <line x1="6" y1="6" x2="18" y2="18"></line>
     </svg>
   </button>
-  <img id="lightbox-image" class="lightbox__image" src="" alt="" />
-</div>
+  <img id="lightbox-image" class="lightbox__image" alt="" />
+</dialog>
 
 <style is:global>
   .project-card__figure img,
@@ -37,28 +33,27 @@
   .lightbox {
     position: fixed;
     inset: 0;
-    z-index: 300;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: 56px 24px;
+    background: transparent;
+    cursor: zoom-out;
+  }
+  .lightbox[open] {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 56px 24px;
+  }
+  .lightbox::backdrop {
     background: rgba(6, 9, 18, 0.92);
     backdrop-filter: blur(2px);
-    cursor: zoom-out;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      opacity var(--duration-base) var(--ease-out),
-      visibility 0s linear var(--duration-base);
   }
-  .lightbox.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition:
-      opacity var(--duration-base) var(--ease-out),
-      visibility 0s linear 0s;
+  :global(body:has(.lightbox[open])) {
+    overflow: hidden;
   }
   .lightbox__image {
     max-width: 100%;
@@ -68,11 +63,6 @@
     border: 1px solid var(--color-border);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
     cursor: default;
-    transform: scale(0.96);
-    transition: transform var(--duration-slow) var(--ease-out);
-  }
-  .lightbox.is-open .lightbox__image {
-    transform: scale(1);
   }
   .lightbox__close {
     position: fixed;
@@ -104,42 +94,48 @@
   const ZOOMABLE_SELECTOR =
     '.project-card__figure img, .talk-card__figure img, .featured-tool__screenshot, .identity-card__avatar, .article__prose img, .case-study__figure img';
 
-  const overlay = document.getElementById('lightbox') as HTMLDivElement | null;
-  const overlayImage = document.getElementById('lightbox-image') as HTMLImageElement | null;
-  const closeButton = document.getElementById('lightbox-close');
+  const dialog = document.querySelector<HTMLDialogElement>('#lightbox')!;
+  const enlarged = document.querySelector<HTMLImageElement>('#lightbox-image')!;
+  const closeButton = document.querySelector<HTMLButtonElement>('#lightbox-close')!;
+  let opener: HTMLElement;
 
-  function openLightbox(source: string, alt: string) {
-    if (!overlay || !overlayImage) return;
-    overlayImage.src = source;
-    overlayImage.alt = alt;
-    overlay.classList.add('is-open');
-    overlay.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
+  for (const image of document.querySelectorAll<HTMLImageElement>(ZOOMABLE_SELECTOR)) {
+    const link = image.closest('a');
+    const trigger: HTMLElement = link ?? image;
+    if (link) {
+      link.setAttribute('aria-describedby', 'image-zoom-hint');
+      link.setAttribute('aria-keyshortcuts', 'Space');
+    } else {
+      image.tabIndex = 0;
+      image.setAttribute('role', 'button');
+      image.setAttribute('aria-label', 'Enlarge image: ' + image.alt);
+      image.setAttribute('aria-haspopup', 'dialog');
+    }
 
-  function closeLightbox() {
-    if (!overlay || !overlayImage) return;
-    overlay.classList.remove('is-open');
-    overlay.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  }
-
-  document.addEventListener('click', (event) => {
-    const target = event.target as HTMLElement;
-    const image = target.closest(ZOOMABLE_SELECTOR) as HTMLImageElement | null;
-    if (image) {
+    function open(event: Event) {
       event.preventDefault();
-      event.stopPropagation();
-      openLightbox(image.currentSrc || image.src, image.alt);
-      return;
+      opener = trigger;
+      enlarged.src = image.currentSrc || image.src;
+      enlarged.alt = image.alt;
+      dialog.showModal();
+      closeButton.focus();
     }
-    if (overlay?.classList.contains('is-open') && target === overlay) {
-      closeLightbox();
-    }
-  });
+    image.addEventListener('click', open);
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key === ' ' || (!link && event.key === 'Enter')) open(event);
+    });
+  }
 
-  closeButton?.addEventListener('click', closeLightbox);
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeLightbox();
+  closeButton.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
   });
+  dialog.addEventListener('keydown', (event) => {
+    // The close button is the only control in the image viewer.
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      closeButton.focus();
+    }
+  });
+  dialog.addEventListener('close', () => opener?.focus({ preventScroll: true }));
 </script>

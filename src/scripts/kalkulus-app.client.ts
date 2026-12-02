@@ -54,7 +54,9 @@ const searchInputEl = el<HTMLInputElement>('kalkulus-search-input');
 const clearSearchBtn = el('kalkulus-clear-search');
 const menuToggleEl = el('kalkulus-menu-toggle');
 const sidebarEl = el('kalkulus-sidebar');
-const overlayEl = el('kalkulus-overlay');
+const drawer = el<HTMLDialogElement>('kalkulus-drawer');
+const closeDrawer = el<HTMLButtonElement>('kalkulus-drawer-close');
+const mobileLayout = window.matchMedia('(max-width: 900px)');
 
 // The source data writes display-math environments (align*, gather*, ...)
 // bare, without $$/\[ \] delimiters -- MathJax (the old renderer) detects
@@ -110,7 +112,7 @@ function renderSidebar() {
       document.querySelectorAll('.kalkulus-pr-item').forEach((n) => n.classList.remove('is-active'));
       button.classList.add('is-active');
       state.activePR = pr.pr_number;
-      closeMobileSidebar();
+      if (drawer.open) drawer.close();
       clearSearch();
       renderContent();
     });
@@ -310,8 +312,24 @@ function setupEventListeners() {
     parseUrlHash();
     renderContent();
   });
-  menuToggleEl.addEventListener('click', toggleMobileSidebar);
-  overlayEl.addEventListener('click', closeMobileSidebar);
+  menuToggleEl.addEventListener('click', () => {
+    drawer.append(sidebarEl);
+    drawer.showModal();
+    menuToggleEl.setAttribute('aria-expanded', 'true');
+    closeDrawer.focus();
+  });
+  closeDrawer.addEventListener('click', () => drawer.close());
+  drawer.addEventListener('click', (event) => {
+    if (event.target === drawer && event.clientX >= drawer.getBoundingClientRect().right) drawer.close();
+  });
+  drawer.addEventListener('close', () => {
+    drawer.before(sidebarEl);
+    menuToggleEl.setAttribute('aria-expanded', 'false');
+    if (mobileLayout.matches) menuToggleEl.focus({ preventScroll: true });
+  });
+  mobileLayout.addEventListener('change', () => {
+    if (!mobileLayout.matches && drawer.open) drawer.close();
+  });
 }
 
 function setMode(mode: Mode) {
@@ -332,15 +350,6 @@ function clearSearch() {
   searchInputEl.value = '';
   state.searchQuery = '';
   clearSearchBtn.style.display = 'none';
-}
-
-function toggleMobileSidebar() {
-  sidebarEl.classList.toggle('is-open');
-  overlayEl.classList.toggle('is-visible');
-}
-function closeMobileSidebar() {
-  sidebarEl.classList.remove('is-open');
-  overlayEl.classList.remove('is-visible');
 }
 
 function parseUrlHash() {
