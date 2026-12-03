@@ -99,7 +99,7 @@ async function init() {
 function showEmptyState(title: string, message: string) {
   const wrapper = document.createElement('div');
   wrapper.className = 'empty-state';
-  const heading = document.createElement('h3');
+  const heading = document.createElement('h2');
   heading.textContent = title;
   const detail = document.createElement('p');
   detail.textContent = message;
@@ -114,13 +114,12 @@ function renderSidebar() {
     const li = document.createElement('li');
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = `kalkulus-pr-item ${pr.pr_number === state.activePR ? 'is-active' : ''}`;
+    button.className = 'kalkulus-pr-item';
     button.dataset.pr = String(pr.pr_number);
     button.innerHTML = `<span class="kalkulus-pr-item__num">PR ${pr.pr_number}</span><span class="kalkulus-pr-item__title">${pr.pr_title}</span>`;
     button.addEventListener('click', () => {
       state.activePR = pr.pr_number;
       pushListFragment();
-      highlightActivePr();
       if (drawer.open) drawer.close();
       clearSearch();
       renderContent();
@@ -148,6 +147,9 @@ function renderContentInner() {
   if (!pr) return;
 
   activeTitleEl.textContent = `PR ${pr.pr_number}: ${pr.pr_title}`;
+  for (const button of prListEl.querySelectorAll('button')) {
+    button.setAttribute('aria-current', String(Number(button.dataset.pr) === pr.pr_number));
+  }
   activeSubtitleEl.textContent = 'Materi latihan mahasiswa untuk persiapan ujian.';
   downloadProblemEl.href = pr.pdf_url;
   downloadSolutionEl.href = pr.sol_pdf_url;
@@ -155,11 +157,11 @@ function renderContentInner() {
   contentEl.innerHTML = '';
 
   const separate = state.mode === 'separate';
-  modeInlineBtn.classList.toggle('is-active', !separate);
-  modeSeparateBtn.classList.toggle('is-active', separate);
+  modeInlineBtn.setAttribute('aria-pressed', String(!separate));
+  modeSeparateBtn.setAttribute('aria-pressed', String(separate));
   separateTabsEl.style.display = separate ? 'flex' : 'none';
-  tabProblemsBtn.classList.toggle('is-active', state.activeTab === 'problems');
-  tabSolutionsBtn.classList.toggle('is-active', state.activeTab === 'solutions');
+  tabProblemsBtn.setAttribute('aria-pressed', String(state.activeTab === 'problems'));
+  tabSolutionsBtn.setAttribute('aria-pressed', String(state.activeTab === 'solutions'));
   if (pr.topics.length === 0) {
     showEmptyState('Soal belum tersedia', 'Materi untuk PR ini belum diunggah.');
     return;
@@ -190,7 +192,7 @@ function renderContentInner() {
     for (const topic of topics) {
       const section = document.createElement('div');
       section.className = 'topic-section';
-      section.innerHTML = `<header class="topic-header"><h3 class="topic-title">Topik ${topic.number}: ${topic.topic_name}</h3><span class="topic-points">${topic.points} Poin</span></header>`;
+      section.innerHTML = `<header class="topic-header"><h2 class="topic-title">Topik ${topic.number}: ${topic.topic_name}</h2><span class="topic-points">${topic.points} Poin</span></header>`;
       const list = document.createElement('div');
       list.className = 'card-list';
 
@@ -219,7 +221,7 @@ function renderContentInner() {
     for (const topic of topics) {
       const section = document.createElement('div');
       section.className = 'topic-section';
-      section.innerHTML = `<header class="topic-header"><h3 class="topic-title">Topik ${topic.number}: ${topic.topic_name}</h3><span class="topic-points">${topic.points} Poin</span></header>`;
+      section.innerHTML = `<header class="topic-header"><h2 class="topic-title">Topik ${topic.number}: ${topic.topic_name}</h2><span class="topic-points">${topic.points} Poin</span></header>`;
       const list = document.createElement('div');
       list.className = 'card-list';
 
@@ -378,16 +380,9 @@ function parseUrlHash() {
   state.activePR = number;
   state.mode = cardMatch || prMatch?.[2] ? 'separate' : 'inline';
   state.activeTab = cardMatch?.[1] === 'sol' || prMatch?.[2] === 'solutions' ? 'solutions' : 'problems';
-  highlightActivePr();
   if (cardMatch) {
     scrollToCard(hash.substring(1));
   }
-}
-
-function highlightActivePr() {
-  document.querySelectorAll<HTMLButtonElement>('.kalkulus-pr-item').forEach((elem) => {
-    elem.classList.toggle('is-active', Number(elem.dataset.pr) === state.activePR);
-  });
 }
 
 retryBtn.addEventListener('click', init);

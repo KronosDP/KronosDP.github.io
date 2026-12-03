@@ -13,11 +13,11 @@ import Icon from '../../components/Icon.astro';
       <div class="kalkulus-sidebar__header">
         <a href="/teaching/" class="kalkulus-back-link">← Kembali ke Teaching Hub</a>
         <span class="pill">CSGE601012</span>
-        <h1 class="kalkulus-brand-title">Kalkulus 1</h1>
+        <p class="kalkulus-brand-title">Kalkulus 1</p>
         <p class="kalkulus-brand-subtitle">SP 2026 Homework Portal</p>
       </div>
-      <nav class="kalkulus-nav" data-needs-data>
-        <p class="eyebrow">// daftar pekerjaan rumah</p>
+      <nav class="kalkulus-nav" aria-labelledby="kalkulus-nav-title" data-needs-data>
+        <p class="eyebrow" id="kalkulus-nav-title">// daftar pekerjaan rumah</p>
         <ul id="kalkulus-pr-list" class="kalkulus-pr-list"></ul>
       </nav>
       <p class="kalkulus-sidebar__footer">Dibuat untuk persiapan Kuis, UTS, dan UAS Kalkulus 1 SP 2026.</p>
@@ -30,7 +30,7 @@ import Icon from '../../components/Icon.astro';
     <div class="kalkulus-main">
       <header class="kalkulus-header">
         <div>
-          <h2 id="kalkulus-active-title" class="kalkulus-active-title">Latihan Kalkulus 1</h2>
+          <h1 id="kalkulus-active-title" class="kalkulus-active-title">Latihan Kalkulus 1</h1>
           <p id="kalkulus-active-subtitle" class="kalkulus-active-subtitle" role="status">Soal dan pembahasan juga tersedia dalam format PDF.</p>
         </div>
         <div class="kalkulus-header__actions" data-needs-data>
@@ -41,8 +41,8 @@ import Icon from '../../components/Icon.astro';
 
       <section class="kalkulus-controls" data-needs-data>
         <div class="kalkulus-mode-switch" role="group" aria-label="Mode latihan">
-          <button id="kalkulus-mode-inline" class="pill filter-chip is-active" data-mode="inline">Satu Halaman (Reveal)</button>
-          <button id="kalkulus-mode-separate" class="pill filter-chip" data-mode="separate">Halaman Terpisah</button>
+          <button id="kalkulus-mode-inline" class="pill filter-chip" aria-pressed="true" data-mode="inline">Satu Halaman (Reveal)</button>
+          <button id="kalkulus-mode-separate" class="pill filter-chip" aria-pressed="false" data-mode="separate">Halaman Terpisah</button>
         </div>
         <div class="kalkulus-search">
           <Icon name="external" size={14} class="kalkulus-search__icon" />
@@ -51,9 +51,9 @@ import Icon from '../../components/Icon.astro';
         </div>
       </section>
 
-      <div id="kalkulus-separate-tabs" class="kalkulus-tabs" style="display: none;">
-        <button id="kalkulus-tab-problems" class="kalkulus-tab is-active" data-tab="problems">Daftar Soal</button>
-        <button id="kalkulus-tab-solutions" class="kalkulus-tab" data-tab="solutions">Daftar Solusi</button>
+      <div id="kalkulus-separate-tabs" class="kalkulus-tabs" role="group" aria-label="Daftar yang ditampilkan" style="display: none;">
+        <button id="kalkulus-tab-problems" class="kalkulus-tab" aria-pressed="true" data-tab="problems">Daftar Soal</button>
+        <button id="kalkulus-tab-solutions" class="kalkulus-tab" aria-pressed="false" data-tab="solutions">Daftar Solusi</button>
       </div>
 
       <div class="kalkulus-fallback">
@@ -200,7 +200,7 @@ import Icon from '../../components/Icon.astro';
     cursor: pointer;
     font-family: var(--font-mono);
   }
-  .filter-chip.is-active {
+  .filter-chip[aria-pressed='true'] {
     background: var(--color-accent);
     color: var(--color-canvas);
     border-color: var(--color-accent);
@@ -253,7 +253,7 @@ import Icon from '../../components/Icon.astro';
       color var(--duration-base) var(--ease-out),
       border-color var(--duration-base) var(--ease-out);
   }
-  .kalkulus-tab.is-active {
+  .kalkulus-tab[aria-pressed='true'] {
     color: var(--color-accent);
     border-bottom-color: var(--color-accent);
   }
@@ -323,7 +323,7 @@ import Icon from '../../components/Icon.astro';
     background: var(--color-raised);
     padding-left: 16px;
   }
-  .kalkulus-pr-item.is-active {
+  .kalkulus-pr-item[aria-current='true'] {
     background: var(--color-raised);
     border-color: var(--color-border-emphasis);
   }

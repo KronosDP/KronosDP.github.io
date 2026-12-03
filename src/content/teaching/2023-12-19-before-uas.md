@@ -23,7 +23,7 @@ tags:
 
 ## Theorem 6.4.3
 
-If $ A $ is an $ m \times n $ matrix, then the following are equivalent.
+If $ A $ is a real $ m \times n $ matrix, then the following are equivalent.
 
 (a) The column vectors of $ A $ are linearly independent.
 
@@ -45,7 +45,7 @@ If $ \vec{x} $ is a solution of $ A^TA\vec{x} = \vec{0} $, then $ A\vec{x} $ is 
 
 By [Theorem 4.8.7(b)](#theorem-487b), the null space of $ A^T $ and the column space of $ A $ are orthogonal complements.
 
-Due to orthogonality, part (b) of [Theorem 6.2.4](#theorem-624b) implies $ A\vec{x} = \vec{0} $.
+The vector $A\vec{x}$ belongs to both spaces, so it is orthogonal to itself. Its squared length is therefore $(A\vec{x})^T(A\vec{x})=0$, which gives $A\vec{x}=\vec{0}$.
 
 Since $ A $ is assumed to have linearly independent column vectors, the only solution to $ A\vec{x} = \vec{0} $ is $ \vec{x} = \vec{0} $.
 
@@ -53,17 +53,9 @@ Since $ A $ is assumed to have linearly independent column vectors, the only sol
 
 Assume that $ A^TA $ is invertible. We want to show that the column vectors of $ A $ are linearly independent.
 
-Consider the linear combination $ c_1\vec{a}\_1 + c_2\vec{a}\_2 + \ldots + c_n\vec{a}\_n = \vec{0} $, where $ \vec{a}_i $ is the $i$-th column vector of $ A $ and $ c_i $ are scalars.
+Consider the linear combination $c_1\vec{a}_1 + c_2\vec{a}_2 + \cdots + c_n\vec{a}_n = \vec{0}$, where $\vec{a}_i$ is the $i$-th column of $A$. Collect the coefficients in the vector $\vec{c}=(c_1,\ldots,c_n)^T$. The equation becomes $A\vec{c}=\vec{0}$.
 
-Multiply both sides by $ A^T $ from the left:
-
-$$ A^T(c_1\vec{a_1}+ c_2\vec{a_2} + \ldots + c_n\vec{a_n}) = A^T\vec{0} $$
-
-Using properties of transpose and the fact that $ A^TA $ is invertible, we get:
-
-$$ c_1A^T\vec{a_1}\ + c_2A^T\vec{a_2}\ + \ldots + c_nA^T\vec{a_n}\ = \vec{0} $$
-
-Since $ A^TA $ is invertible, its null space contains only the zero vector. This implies that the above equation can only be true if $ c_1 = c_2 = \ldots = c_n = 0 $, showing that the column vectors of $ A $ are linearly independent.
+Multiplying by $A^T$ gives $A^TA\vec{c}=\vec{0}$. Since $A^TA$ is invertible, $\vec{c}=\vec{0}$. Thus $A\vec{c}=\vec{0}$ has only the trivial solution, and [Theorem 6.2.4(b)](#theorem-624b) gives the linear independence of the columns of $A$.
 
 Therefore, we have shown both (a) ⇒ (b) and (b) ⇒ (a), and the two statements are equivalent.
 
@@ -87,9 +79,7 @@ Therefore, the null space of $A^T$ and the column space of $A$ are orthogonal co
 If $A$ is a matrix and $A\vec{x} = \vec{0}$ has only the trivial solution, then the columns of $A$ are linearly independent.
 
 **Proof:**
-Assume that $A\vec{x} = \vec{0}$ has only the trivial solution. Suppose $c_1 \vec{v}_1 + c_2 \vec{v}_2 + \ldots + c_n \vec{v}_n = \vec{0}$, where $\vec{v_i}$ are the columns of $A$ and $c_i$ are scalars.
-
-Let $A$ be an $m \times n$ matrix, and $\vec{v_i}$ be the $i$-th column vector of $A$. Then, $A\vec{x} = c_1 \vec{v}_1 + c_2 \vec{v}_2 + \ldots + c_n \vec{v}_n = \vec{0}$.
+Assume that $A\vec{x} = \vec{0}$ has only the trivial solution. Suppose $c_1 \vec{v}_1 + c_2 \vec{v}_2 + \ldots + c_n \vec{v}_n = \vec{0}$, where $\vec{v}_i$ is the $i$-th column of $A$. With $\vec{x}=(c_1,\ldots,c_n)^T$, this is exactly $A\vec{x}=\vec{0}$.
 
 Since $A\vec{x} = \vec{0}$ has only the trivial solution, we must have $c_1 = c_2 = \ldots = c_n = 0$. Thus, the columns of $A$ are linearly independent.
 
