@@ -141,12 +141,15 @@ noscript [data-reveal],
   transform: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media print, (prefers-reduced-motion: reduce) {
   [data-reveal] {
     opacity: 1;
     transform: none;
     transition: none;
+    will-change: auto;
   }
+}
+@media (prefers-reduced-motion: reduce) {
   /* Blanket safety net: every transition/animation on the site collapses
      to effectively instant, so state still changes but nothing moves. */
   *,

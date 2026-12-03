@@ -33,7 +33,7 @@ If $ A $ is an $ m \times n $ matrix, then the following are equivalent.
 
 We will prove both directions.
 
-### (a) â‡’ (b)
+### (a) ⇒ (b) {#a-â-b}
 
 Assume that the column vectors of $ A $ are linearly independent.
 
@@ -49,7 +49,7 @@ Due to orthogonality, part (b) of [Theorem 6.2.4](#theorem-624b) implies $ A\vec
 
 Since $ A $ is assumed to have linearly independent column vectors, the only solution to $ A\vec{x} = \vec{0} $ is $ \vec{x} = \vec{0} $.
 
-### (b) â‡’ (a)
+### (b) ⇒ (a) {#b-â-a}
 
 Assume that $ A^TA $ is invertible. We want to show that the column vectors of $ A $ are linearly independent.
 
@@ -65,7 +65,7 @@ $$ c_1A^T\vec{a_1}\ + c_2A^T\vec{a_2}\ + \ldots + c_nA^T\vec{a_n}\ = \vec{0} $$
 
 Since $ A^TA $ is invertible, its null space contains only the zero vector. This implies that the above equation can only be true if $ c_1 = c_2 = \ldots = c_n = 0 $, showing that the column vectors of $ A $ are linearly independent.
 
-Therefore, we have shown both (a) â‡’ (b) and (b) â‡’ (a), and the two statements are equivalent.
+Therefore, we have shown both (a) ⇒ (b) and (b) ⇒ (a), and the two statements are equivalent.
 
 ## Theorem 4.8.7(b):
 

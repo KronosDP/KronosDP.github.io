@@ -62,7 +62,7 @@ $$
 \begin{align*}
 r^2 \int_{-\frac{\pi}{2}}^{\frac{\pi}{2}} \cos^2(\theta)\,d\theta &= r^2 \int_{-\frac{\pi}{2}}^{\frac{\pi}{2}} \frac{1 + \cos(2\theta)}{2}\,d\theta \\
 &= r^2 \left[\frac{1}{2}\theta + \frac{1}{4}\sin(2\theta)\right]_{-\frac{\pi}{2}}^{\frac{\pi}{2}} \\
-&= r^2 \left(\frac{\pi}{4} + \frac{1}{4}\sin(\pi) - \left(-\frac{\pi}{4} - \frac{1}{4}\sin(-\pi)\right)\right) \\
+&= r^2 \left(\frac{\pi}{4} + \frac{1}{4}\sin(\pi) - \left(-\frac{\pi}{4} + \frac{1}{4}\sin(-\pi)\right)\right) \\
 &= r^2 \left(\frac{\pi}{4} + \frac{\pi}{4}\right) \\
 &= \frac{\pi r^2}{2}.
 \end{align*}
@@ -78,39 +78,23 @@ Jadi luas lingkaran adalah $\pi r^2$.
 
 ## Keliling
 
-Ingat rumus panjang kurva di kalkulus diberikan dengan rumus berikut yang diturunkan dari rumus pythagoras.
+Ingat bahwa teorema Pythagoras memberi kita $ds^2=dx^2+dy^2$, dengan $ds$ menyatakan elemen panjang busur. Jadi, panjang kurva $y=f(x)$ dari $x=a$ sampai $x=b$ adalah
+
+$$
+S = \int_a^b \sqrt{1+\left(f'(x)\right)^2}\,dx.
+$$
+
+Untuk lingkaran berjari-jari $r>0$, grafik $y=\sqrt{r^2-x^2}$ dari $x=-r$ sampai $x=r$ hanya mencakup setengah lingkaran bagian atas. Kita hitung dulu panjang busur atas ini. Turunannya adalah $-x/\sqrt{r^2-x^2}$ untuk $-r<x<r$. Di kedua ujung, kita ambil limit dari dalam interval.
 
 $$
 \begin{align*}
-x^2 + y^2 &= r^2 \\
-2x\,dx + 2y\,dy &= 2r\,dr \\
-x\,dx + y\,dy &= r\,dr \\
-\int \sqrt{1 + \left(\frac{dy}{dx}\right)^2} \,dx &= \int dr \\
-S &= \int \sqrt{1 + \left(\frac{dy}{dx}\right)^2} \,dx
-\end{align*}
-$$
-
-Dengan mengingat bahwa kita inngin mencari keliling lingkaran dan fungsi yang kita gunakan adalah $y=\sqrt{r^2-x^2}$, kita bisa langsung memasukkannya ke dalam integral, beserta dengan batasnya, yaitu:
-
-$$
-\begin{align*}
-S &= \int_{-r}^r \sqrt{1 + \left(\frac{dy}{dx}\right)^2}\;dx\\
-&= \int_{-r}^r \sqrt{1 + \left(\frac{d}{dx}\left(\sqrt{r^2-x^2}\right)\right)^2}\;dx\\
-&= \int_{-r}^r \sqrt{1 + \left(\frac{d}{dx}\left((r^2-x^2)^{1/2}\right)\right)^2}\;dx\\
-&= \int_{-r}^r \sqrt{1 + \left(\frac{-x}{(r^2-x^2)^{1/2}}\right)^2}\;dx\\
-&= \int_{-r}^r \sqrt{1 + \frac{x^2}{r^2-x^2}}\;dx\\
-&= \int_{-r}^r \sqrt{\frac{r^2-x^2 + x^2}{r^2-x^2}}\;dx\\
-&= \int_{-r}^r \sqrt{\frac{r^2}{r^2-x^2}}\;dx\\
+S_{\text{atas}} &= \int_{-r}^r \sqrt{1 + \frac{x^2}{r^2-x^2}}\;dx\\
 &= \int_{-r}^r \frac{r}{\sqrt{r^2-x^2}}\;dx\\
-&= r\int_{-r}^r \frac{1}{\sqrt{1-\left(\frac{x}{r}\right)^2}}\;dx\\
 &= r\arcsin\left(\frac{x}{r}\right)\bigg|_{-r}^r\\
-&= r\left[\arcsin\left(\frac{r}{r}\right) - \arcsin\left(\frac{-r}{r}\right)\right]\\
-&= r(\pi - (-\pi))\\
-&= r(2\pi)\\
-&= 2\pi r
+&= r\left(\frac{\pi}{2}-\left(-\frac{\pi}{2}\right)\right)=\pi r.
 \end{align*}
 $$
 
-Terbukti bahwa keliling lingkaran adalah $2\pi r$.
+Busur bawah sama panjangnya dengan busur atas karena keduanya simetris terhadap sumbu $x$. Jadi, keliling lingkaran adalah $2S_{\text{atas}}=2\pi r$.
 
 

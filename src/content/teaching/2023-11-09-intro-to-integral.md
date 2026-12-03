@@ -63,7 +63,7 @@ maka
 
 $$\int f'(x)\;dx=f(x)+c\;\;\;\;\;\text{dimana c adalah konstan}$$
 
-Pertanyaannya adalah mengapa ada `+c` disana? Coba saja kamu turunkan $f(x)+c$. Lihat bahwa hasilnya adalah `f(x)` bukan? Perhatikan bahwa bagian `+c` hilang karena turunan dari bilangan konstan adalah 0.
+Mengapa ada $+c$ di sana? Coba saja kamu turunkan $f(x)+c$. Hasilnya tetap $f'(x)$ karena turunan konstanta $c$ adalah nol.
 
 ## Contoh Hubungan Turunan dan Integral
 
