@@ -75,6 +75,7 @@ test('the mobile header names its download and closes the menu on resize or Esca
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(menu).toBeHidden();
   await expect(header.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible();
+  await expect(header.locator('#nav-toggle')).toHaveAttribute('aria-expanded', 'false');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(menu).toBeHidden();
