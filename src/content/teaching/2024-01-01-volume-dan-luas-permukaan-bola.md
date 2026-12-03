@@ -33,7 +33,8 @@ $$
 V &= \pi\int_{-r}^{r}\left(\sqrt{r^2-x^2}\right)^2\;dx \\
 &= \pi\int_{-r}^{r}{r^2-x^2}\;dx \\
 &= \pi\left[r^2x-\frac13 x^3\right]_{-r}^r\\
-&= \pi\left(\left(r^3-\frac13 r^3\right)-\left(-r^3+\frac13(-r)^3\right)\right) \\
+&= \pi\left(\left(r^3-\frac13 r^3\right)-\left(-r^3-\frac13(-r)^3\right)\right) \\
+&= \pi\left(\frac23 r^3-\left(-\frac23 r^3\right)\right) \\
 &= \frac43 \pi r^3
 \end{align*}
 $$

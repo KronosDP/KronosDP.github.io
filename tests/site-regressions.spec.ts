@@ -3,6 +3,28 @@ import { test, expect } from './site-test';
 const ensemble = '/teaching/2026-08-18-ensemble-learning-and-explainable-ai/';
 const weekOne = '/teaching/2024-02-10-Week-1/';
 
+test('printing the CV and projects includes entries below the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 480 });
+  await page.emulateMedia({ media: 'print', reducedMotion: 'no-preference' });
+  for (const path of ['/cv/', '/projects/']) {
+    await page.goto(path);
+    const sections = page.locator('main [data-reveal]');
+    await expect(sections.last()).not.toBeInViewport();
+    expect(await sections.evaluateAll(elements =>
+      elements.filter(element => getComputedStyle(element).opacity !== '1').map(element => element.textContent)
+    )).toEqual([]);
+  }
+});
+
+test('the PDF link in the contact page content serves the résumé directly', async ({ page, request }) => {
+  await page.goto('/contact/');
+  const link = page.getByRole('link', { name: /CV \(PDF, 2 pages\)/ });
+  await expect(link).toHaveAttribute('href', '/cv/resume-ai.pdf');
+  const pdf = await request.get(await link.getAttribute('href') as string);
+  expect(pdf.ok()).toBe(true);
+  expect(pdf.headers()['content-type']).toContain('application/pdf');
+});
+
 test('the old CV and XML sitemap addresses reach their current content', async ({ page, request }) => {
   await page.goto('/cv-json/');
   await expect(page).toHaveURL(/\/cv\/$/);
