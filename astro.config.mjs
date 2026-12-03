@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { copyFile } from 'node:fs/promises';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
@@ -9,7 +10,16 @@ import { mathMacros } from './src/lib/math-macros.mjs';
 
 export default defineConfig({
   site: 'https://kronosdp.github.io',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap(),
+    {
+      name: 'legacy-sitemap',
+      hooks: {
+        'astro:build:done': ({ dir }) =>
+          copyFile(new URL('sitemap-index.xml', dir), new URL('sitemap.xml', dir)),
+      },
+    },
+  ],
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath, remarkHeadingId],
@@ -25,6 +35,7 @@ export default defineConfig({
     '/about.html': '/',
     '/resume': '/cv/',
     '/resume-json': '/cv/',
+    '/cv-json': '/cv/',
     '/md': '/',
     '/markdown.html': '/',
     '/nmp': '/',

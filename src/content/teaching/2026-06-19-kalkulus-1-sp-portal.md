@@ -60,6 +60,8 @@ Evaluasi kuis mingguan digunakan untuk mengukur penguasaan materi per pekannya:
 - **Kuis 5 (Teknik Integrasi Lanjut)**: <a href="/files/kalkulus/kuis/Kuis-5/Kuis_5_A.pdf" target="_blank" rel="noopener">Paket A</a> • <a href="/files/kalkulus/kuis/Kuis-5/Kuis_5_B.pdf" target="_blank" rel="noopener">Paket B</a> • <a href="/files/kalkulus/kuis/Kuis-5/problem.pdf" target="_blank" rel="noopener">Lembar Soal Gabungan</a>
 - **Kuis 6 (Aplikasi Geometris Integral)**: <a href="/files/kalkulus/kuis/Kuis-6/Kuis_6_A.pdf" target="_blank" rel="noopener">Paket A</a> • <a href="/files/kalkulus/kuis/Kuis-6/Kuis_6_B.pdf" target="_blank" rel="noopener">Paket B</a> • <a href="/files/kalkulus/kuis/Kuis-6/problem.pdf" target="_blank" rel="noopener">Lembar Soal Gabungan</a>
 
+[Unduh Kuis 4–6, Paket A dan B (PDF, 6 halaman)](/files/kalkulus/kuis/problem.pdf)
+
 ---
 
 ## 💡 Fitur Portal Interaktif

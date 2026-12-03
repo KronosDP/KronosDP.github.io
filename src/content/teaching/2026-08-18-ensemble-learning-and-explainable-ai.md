@@ -36,7 +36,7 @@ Topik ini membedah dua pilar fundamental dalam ekosistem *machine learning* mode
 <div class="notice--primary" style="padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0; background: rgba(59, 130, 246, 0.07); border-left: 4px solid #3b82f6;">
   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
     <div>
-      <h3 style="margin: 0 0 0.4rem 0; color: #2563eb; display: flex; align-items: center; gap: 8px;">
+      <h3 style="margin: 0 0 0.4rem 0; color: var(--color-accent); display: flex; align-items: center; gap: 8px;">
         <span>📑</span> Presentasi Resmi: Ensemble Learning & Explainable AI
       </h3>
       <p style="margin: 0; font-size: 0.95rem; line-height: 1.5; color: inherit;">
@@ -514,5 +514,5 @@ Berikut adalah panduan 5 langkah yang dapat Anda terapkan langsung pada proyek *
 
 <div style="text-align: center; margin-top: 2.5rem; padding: 1.5rem; border-top: 1px solid #e4e4e7;">
   <p style="margin-bottom: 0.5rem; font-weight: 600;">Ada pertanyaan atau ingin berdiskusi seputar Ensemble Learning & XAI?</p>
-  <p style="color: #71717a; font-size: 0.95rem; margin: 0;">Silakan tinggalkan komentar di bawah atau hubungi saya melalui kanal sosial media di panel profil.</p>
+  <p style="color: var(--color-muted); font-size: 0.95rem; margin: 0;">Silakan hubungi saya melalui <a href="/contact/">halaman kontak</a>.</p>
 </div>

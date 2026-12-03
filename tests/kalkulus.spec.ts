@@ -42,6 +42,8 @@ test('homework selection survives refresh, Back and Forward', async ({ page }) =
 
 test('the archive describes the right sets and serves the same PDFs as the portal', async ({ page, request }) => {
   await page.goto('/teaching/2026-06-19-kalkulus-1-sp-portal/#arsip-pr');
+  const compilation = page.getByRole('link', { name: 'Unduh Kuis 4–6, Paket A dan B (PDF, 6 halaman)' });
+  await expect(compilation).toHaveAttribute('href', '/files/kalkulus/kuis/problem.pdf');
   const rows = page.getByRole('row').filter({ hasText: /PR [1-6]:/ });
   await expect(rows).toHaveCount(6);
   await expect(rows.nth(4)).not.toContainText('Persamaan Diferensial');
@@ -62,6 +64,21 @@ test('the archive describes the right sets and serves the same PDFs as the porta
       expect(bytes.equals(await portal.body())).toBe(true);
     }
   }
+});
+
+test('closing an inline solution restores its keyboard trigger and expanded state', async ({ page }) => {
+  await page.goto('/kalkulus/#pr1');
+  const toggle = page.locator('#prob-pr1-t5-p1 .toggle-sol-btn');
+  const solution = page.locator('#sol-pr1-t5-p1');
+  await expect(toggle).toHaveAttribute('aria-controls', 'sol-pr1-t5-p1');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(solution).toBeVisible();
+  await solution.getByRole('button', { name: 'Sembunyikan' }).press('Space');
+  await expect(solution).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('Back and Forward restore the question list and the selected solution', async ({ page }) => {
