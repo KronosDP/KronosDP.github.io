@@ -200,12 +200,12 @@ function renderContentInner() {
         const wrapper = document.createElement('div');
         wrapper.innerHTML = `
           <div class="problem-card" id="${pId}">
-            <div class="card-header"><span class="card-label">Soal ${topic.number}.${prob.id}</span><button class="card-btn toggle-sol-btn" data-target="${sId}">Tampilkan Solusi</button></div>
+            <div class="card-header"><span class="card-label">Soal ${topic.number}.${prob.id}</span><button class="card-btn toggle-sol-btn" aria-expanded="false" aria-controls="${sId}">Tampilkan Solusi</button></div>
             <div class="card-body">${wrapBareMathEnvironments(prob.problem_html)}</div>
           </div>
           <div class="solution-collapse" id="${sId}">
             <div class="solution-card">
-              <div class="card-header"><span class="card-label">Solusi Soal ${topic.number}.${prob.id}</span><button class="card-btn card-btn-teal hide-sol-btn" data-target="${sId}">Sembunyikan</button></div>
+              <div class="card-header"><span class="card-label">Solusi Soal ${topic.number}.${prob.id}</span><button class="card-btn card-btn-teal hide-sol-btn">Sembunyikan</button></div>
               <div class="card-body">${wrapBareMathEnvironments(prob.solution_html)}</div>
             </div>
           </div>`;
@@ -245,23 +245,17 @@ function renderContentInner() {
 
 function setupInlineToggles() {
   document.querySelectorAll<HTMLButtonElement>('.toggle-sol-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = document.getElementById(btn.dataset.target!);
-      target?.classList.toggle('open');
-      const isOpen = target?.classList.contains('open');
+    const target = el(btn.getAttribute('aria-controls')!);
+    function setOpen(isOpen: boolean) {
+      target.classList.toggle('open', isOpen);
+      btn.setAttribute('aria-expanded', String(isOpen));
       btn.textContent = isOpen ? 'Sembunyikan' : 'Tampilkan Solusi';
-      btn.classList.toggle('card-btn-teal', Boolean(isOpen));
-    });
-  });
-  document.querySelectorAll<HTMLButtonElement>('.hide-sol-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = document.getElementById(btn.dataset.target!);
-      target?.classList.remove('open');
-      const toggleBtn = document.querySelector<HTMLButtonElement>(`.toggle-sol-btn[data-target="${btn.dataset.target}"]`);
-      if (toggleBtn) {
-        toggleBtn.textContent = 'Tampilkan Solusi';
-        toggleBtn.classList.remove('card-btn-teal');
-      }
+      btn.classList.toggle('card-btn-teal', isOpen);
+    }
+    btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
+    target.querySelector('.hide-sol-btn')!.addEventListener('click', () => {
+      setOpen(false);
+      btn.focus();
     });
   });
 }

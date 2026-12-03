@@ -3,6 +3,38 @@ import { test, expect } from './site-test';
 const ensemble = '/teaching/2026-08-18-ensemble-learning-and-explainable-ai/';
 const weekOne = '/teaching/2024-02-10-Week-1/';
 
+test('the old CV and XML sitemap addresses reach their current content', async ({ page, request }) => {
+  await page.goto('/cv-json/');
+  await expect(page).toHaveURL(/\/cv\/$/);
+  const [legacy, current] = await Promise.all([request.get('/sitemap.xml'), request.get('/sitemap-index.xml')]);
+  expect(legacy.status()).toBe(200);
+  expect(current.status()).toBe(200);
+  expect(legacy.headers()['content-type']).toContain('xml');
+  const xml = await legacy.text();
+  expect(xml).toContain('<sitemapindex');
+  expect(xml).toBe(await current.text());
+});
+
+test('terminal playback follows the pause control, motion preference and viewport', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const intro = page.locator('.terminal-intro');
+  const toggle = page.locator('#motion-toggle');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(intro).toHaveAttribute('data-paused', '');
+  await toggle.click();
+  await expect(intro).not.toHaveAttribute('data-paused', '');
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  await expect(intro).toHaveAttribute('data-paused', '');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(intro).not.toHaveAttribute('data-paused', '');
+  const typed = page.locator('#typed-code');
+  await expect(typed).not.toHaveText(await typed.textContent() ?? '');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(intro).toHaveAttribute('data-paused', '');
+});
+
 test('the keyboard skip link is visible above the page and focuses main', async ({ page }) => {
   await page.goto('/');
   await page.keyboard.press('Tab');
@@ -45,6 +77,8 @@ test('the XAI lecture defers distant slides and links directly to the inspection
   await expect.poll(() => last.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByRole('link', { name: 'scikit-learn.inspection' }))
     .toHaveAttribute('href', 'https://scikit-learn.org/stable/api/sklearn.inspection.html');
+  await page.getByRole('link', { name: 'halaman kontak' }).click();
+  await expect(page).toHaveURL(/\/contact\/$/);
 });
 
 test('project filters expose the selected category and matching cards', async ({ page }) => {
