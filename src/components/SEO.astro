@@ -6,9 +6,10 @@ interface Props {
   path?: string;
 }
 
+const siteDescription = 'Darrel Danadyaksa Poli: Software Engineer, AI Engineer, & AI Researcher.';
 const {
   title,
-  description = 'Darrel Danadyaksa Poli: Software Engineer, AI Engineer, & AI Researcher.',
+  description = siteDescription,
   path = Astro.url.pathname === '/404/' ? '/404.html' : Astro.url.pathname,
 } = Astro.props;
 
@@ -24,7 +25,7 @@ const jsonLd = {
       '@id': `${siteUrl}/#website`,
       url: siteUrl,
       name: 'Darrel Danadyaksa Poli',
-      description,
+      description: siteDescription,
     },
     {
       '@type': 'Person',

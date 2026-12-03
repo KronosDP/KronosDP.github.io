@@ -3,6 +3,23 @@ import { test, expect } from './site-test';
 const ensemble = '/teaching/2026-08-18-ensemble-learning-and-explainable-ai/';
 const weekOne = '/teaching/2024-02-10-Week-1/';
 
+test('the site description stays consistent across page-specific metadata', async ({ page }) => {
+  const siteDescription = async () => page.locator('script[type="application/ld+json"]').evaluate(script =>
+    JSON.parse(script.textContent!)['@graph'].find((item: Record<string, string>) => item['@type'] === 'WebSite').description
+  );
+  await page.goto('/');
+  const home = await siteDescription();
+  expect(home).toContain('Darrel Danadyaksa Poli');
+  for (const path of ['/contact/', '/404.html']) {
+    await page.goto(path);
+    expect(await siteDescription()).toBe(home);
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(description).toBeTruthy();
+    expect(description).not.toBe(home);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', description!);
+  }
+});
+
 test('printing the CV and projects includes entries below the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 480 });
   await page.emulateMedia({ media: 'print', reducedMotion: 'no-preference' });

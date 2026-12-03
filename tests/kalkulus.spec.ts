@@ -40,6 +40,32 @@ test('homework selection survives refresh, Back and Forward', async ({ page }) =
   await expect(title).toContainText('PR 6:');
 });
 
+test('the mobile portal exposes the current homework, mode and list', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/kalkulus/#pr3-solutions');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toContainText('PR 3:');
+  const mode = page.getByRole('group', { name: 'Mode latihan' });
+  const list = page.getByRole('group', { name: 'Daftar yang ditampilkan' });
+  await expect(mode.getByRole('button', { pressed: true })).toHaveText('Halaman Terpisah');
+  await expect(list.getByRole('button', { pressed: true })).toHaveText('Daftar Solusi');
+  await list.getByRole('button', { name: 'Daftar Soal' }).click();
+  await expect(list.getByRole('button', { pressed: true })).toHaveText('Daftar Soal');
+  await page.goBack();
+  await expect(list.getByRole('button', { pressed: true })).toHaveText('Daftar Solusi');
+  await page.getByRole('button', { name: 'Buka daftar pekerjaan rumah' }).click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer.locator('button[aria-current="true"]')).toContainText('PR 3');
+  await drawer.getByRole('button', { name: /^PR 2/ }).click();
+  await expect(title).toContainText('PR 2:');
+  await mode.getByRole('button', { name: 'Satu Halaman (Reveal)' }).click();
+  await expect(mode.getByRole('button', { pressed: true })).toHaveText('Satu Halaman (Reveal)');
+  await expect(list).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('button[aria-current="true"]')).toContainText('PR 2');
+  await expect(title).toBeVisible();
+});
+
 test('the archive describes the right sets and serves the same PDFs as the portal', async ({ page, request }) => {
   await page.goto('/teaching/2026-06-19-kalkulus-1-sp-portal/#arsip-pr');
   const compilation = page.getByRole('link', { name: 'Unduh Kuis 4–6, Paket A dan B (PDF, 6 halaman)' });
