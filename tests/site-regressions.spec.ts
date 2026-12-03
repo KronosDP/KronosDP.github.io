@@ -3,6 +3,63 @@ import { test, expect } from './site-test';
 const ensemble = '/teaching/2026-08-18-ensemble-learning-and-explainable-ai/';
 const weekOne = '/teaching/2024-02-10-Week-1/';
 
+test('the keyboard skip link is visible above the page and focuses main', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  expect(await skip.evaluate(link => {
+    const rect = link.getBoundingClientRect();
+    return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === link;
+  })).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('linked teaching headings land below the sticky header', async ({ page }) => {
+  const archive = '/teaching/2026-06-19-kalkulus-1-sp-portal/';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [390, 1200]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const [path, id] of [[archive, 'arsip-pr'], [ensemble, '36-shap-dan-landasan-teori-permainan-shapley']]) {
+      await page.goto(path + '#' + id);
+      await page.evaluate(() => document.fonts.ready);
+      await expect.poll(() => page.evaluate(id => {
+        const heading = document.getElementById(id)!.getBoundingClientRect();
+        const header = document.querySelector('.masthead')!.getBoundingClientRect();
+        return heading.top >= header.bottom && heading.bottom <= innerHeight;
+      }, id)).toBe(true);
+    }
+  }
+});
+
+test('the XAI lecture defers distant slides and links directly to the inspection module', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(ensemble);
+  const slides = page.locator('.article__prose img');
+  await expect(slides).toHaveCount(6);
+  const last = slides.last();
+  expect(await last.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBe(0);
+  await last.scrollIntoViewIfNeeded();
+  await expect.poll(() => last.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole('link', { name: 'scikit-learn.inspection' }))
+    .toHaveAttribute('href', 'https://scikit-learn.org/stable/api/sklearn.inspection.html');
+});
+
+test('project filters expose the selected category and matching cards', async ({ page }) => {
+  await page.goto('/projects/');
+  const filters = page.getByRole('group', { name: 'Filter projects by category' });
+  await expect(filters.getByRole('button', { pressed: true })).toHaveAttribute('data-filter', 'all');
+  for (const button of await filters.getByRole('button').all()) {
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(filters.getByRole('button', { pressed: true })).toHaveCount(1);
+    const count = Number((await button.innerText()).split(' ').pop());
+    await expect(page.locator('.grid-cell:visible')).toHaveCount(count);
+  }
+});
+
 test('the mobile header names its download and closes the menu on resize or Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/contact/');
@@ -152,6 +209,8 @@ test('all six homework sets render equations and prose without TeX commands', as
     expect(leaks, 'Homework set ' + number).toEqual([]);
     exercises += await portal.locator('.problem-card').count();
     if (number === 5) {
+      await expect(portal.locator('.topic-title').first()).toContainText('Pendahuluan & Strategi');
+      await expect(portal.locator('.topic-title').last()).toContainText('Latihan Komprehensif & Problem Solving');
       await expect(portal.locator('#sol-pr5-t1-p1 ul li')).toHaveCount(2);
       await expect(portal.locator('#sol-pr5-t5-p1 table tbody tr')).toHaveCount(5);
     }

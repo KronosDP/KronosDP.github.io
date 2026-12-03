@@ -27,11 +27,11 @@ const writeupCount = allProjects.filter((p) => p.data.hasWriteup).length;
       {writeupCount === 1 && ` Each card names the problem, the method and the outcome; the one with a full write-up is marked.`}
       {writeupCount > 1 && ` Each card names the problem, the method and the outcome; the ${writeupCount} with write-ups are marked.`}
     </p>
-    <div class="filter-row" id="filter-row">
-      <button class="pill filter-chip is-active" data-filter="all">All {allProjects.length}</button>
+    <div class="filter-row" id="filter-row" role="group" aria-label="Filter projects by category">
+      <button class="pill filter-chip" aria-pressed="true" data-filter="all">All {allProjects.length}</button>
       {
         categoryCounts.map((c) => (
-          <button class="pill filter-chip" data-filter={c.key}>
+          <button class="pill filter-chip" aria-pressed="false" data-filter={c.key}>
             {c.label} {c.count}
           </button>
         ))
@@ -92,7 +92,7 @@ const writeupCount = allProjects.filter((p) => p.data.hasWriteup).length;
     cursor: pointer;
     font-family: var(--font-mono);
   }
-  .filter-chip.is-active {
+  .filter-chip[aria-pressed='true'] {
     background: var(--color-accent);
     color: var(--color-canvas);
     border-color: var(--color-accent);
@@ -145,8 +145,7 @@ const writeupCount = allProjects.filter((p) => p.data.hasWriteup).length;
 
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
-      chips.forEach((c) => c.classList.remove('is-active'));
-      chip.classList.add('is-active');
+      chips.forEach((button) => button.setAttribute('aria-pressed', String(button === chip)));
       const filter = chip.dataset.filter;
       cells.forEach((cell) => {
         const show = filter === 'all' || cell.dataset.category === filter;

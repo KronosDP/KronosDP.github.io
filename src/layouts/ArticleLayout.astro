@@ -71,6 +71,9 @@ const { title, description, lang, eyebrow, meta, backHref, backLabel } = Astro.p
     max-width: 100%;
     overflow-x: auto;
   }
+  .article__prose [id] {
+    scroll-margin-block-start: calc(var(--masthead-min-height) + 1rem);
+  }
   .article__prose h2 {
     font-family: var(--font-mono);
     font-size: 22px;
