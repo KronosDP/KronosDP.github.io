@@ -39,6 +39,8 @@ const portal = pages.get('/kalkulus/index.html');
 const data = JSON.parse(await readFile('dist/kalkulus/problems_data.json', 'utf8'));
 for (const pr of data.prs) {
   portal.ids.add('pr' + pr.pr_number);
+  portal.ids.add('pr' + pr.pr_number + '-problems');
+  portal.ids.add('pr' + pr.pr_number + '-solutions');
   portal.links.push(pr.pdf_url, pr.sol_pdf_url);
   for (const [index, topic] of pr.topics.entries()) {
     for (const problem of topic.problems) {

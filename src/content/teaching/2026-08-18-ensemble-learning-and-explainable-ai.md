@@ -57,7 +57,7 @@ Topik ini membedah dua pilar fundamental dalam ekosistem *machine learning* mode
 ---
 
 <p align="center">
-  <img src="/images/teaching/ensemble-xai/01_cover.png" alt="Cover Slide Ensemble Learning & Explainable AI COMPFEST 18 Academy" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
+  <img src="/images/teaching/ensemble-xai/01_cover.png" loading="lazy" width="1500" height="844" alt="Cover Slide Ensemble Learning & Explainable AI COMPFEST 18 Academy" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
   <br>
   <em>Gambar 1: Slide pembuka sesi Ensemble Learning & Explainable AI pada COMPFEST 18 Academy.</em>
 </p>
@@ -198,7 +198,7 @@ Terdapat tiga arsitektur dasar dalam menggabungkan model:
 Buku teks sering menyebutkan bahwa *diversity* pada Random Forest bersumber dari *bootstrap sampling*. Apakah klaim tersebut sepenuhnya akurat?
 
 <p align="center">
-  <img src="/images/teaching/ensemble-xai/15_rf_subsampling.png" alt="Random Forest Feature Subsampling Comparison" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
+  <img src="/images/teaching/ensemble-xai/15_rf_subsampling.png" loading="lazy" width="1500" height="844" alt="Random Forest Feature Subsampling Comparison" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
   <br>
   <em>Gambar 2: Perbandingan Root Split pada 12 pohon bootstrap murni vs Random Forest dengan subset fitur acak (Data: 105.000 data kredit).</em>
 </p>
@@ -252,7 +252,7 @@ Stacking menggabungkan keunggulan representasi dari arsitektur model yang berbed
 ### 2.7 Matriks Komparasi Lengkap Ensemble {#27-matriks-komparasi-lengkap-ensemble}
 
 <p align="center">
-  <img src="/images/teaching/ensemble-xai/24_ensemble_comparison.png" alt="Perbandingan Bagging vs Boosting vs Stacking" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
+  <img src="/images/teaching/ensemble-xai/24_ensemble_comparison.png" loading="lazy" width="1500" height="844" alt="Perbandingan Bagging vs Boosting vs Stacking" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
   <br>
   <em>Gambar 3: Ringkasan komparasi arsitektural antara Bagging/Random Forest, Boosting, dan Stacking.</em>
 </p>
@@ -293,7 +293,7 @@ Satu model yang sama memiliki tiga audiens berbeda dengan kebutuhan penjelasan y
 ### 3.2 Taksonomi Interpretability {#32-taksonomi-interpretability}
 
 <p align="center">
-  <img src="/images/teaching/ensemble-xai/33_xai_taxonomy.png" alt="Taksonomi Explainable AI 2x2 Matrix" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
+  <img src="/images/teaching/ensemble-xai/33_xai_taxonomy.png" loading="lazy" width="1500" height="844" alt="Taksonomi Explainable AI 2x2 Matrix" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
   <br>
   <em>Gambar 4: Taksonomi metode interpretasi model: Sumbu Global vs Local dan Sumbu Intrinsic vs Post-hoc.</em>
 </p>
@@ -385,7 +385,7 @@ SHAP (Lundberg & Lee, 2017) mengadopsi konsep **Shapley Values** dari teori perm
 > **Analogi**: Jika tiga orang $A, B, C$ berkolaborasi menyelesaikan suatu proyek dan menerima imbalan total 90 juta rupiah, berapa pembagian imbalan yang adil untuk masing-masing orang berdasarkan kontribusi marjinalnya di semua kemungkinan urutan koalisi?
 
 <p align="center">
-  <img src="/images/teaching/ensemble-xai/47_shapley_table.png" alt="Shapley Values Calculation Table" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
+  <img src="/images/teaching/ensemble-xai/47_shapley_table.png" loading="lazy" width="1500" height="844" alt="Shapley Values Calculation Table" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
   <br>
   <em>Gambar 5: Perhitungan kontribusi marjinal Shapley pada seluruh permutasi urutan koalisi (6 permutasi untuk 3 pemain).</em>
 </p>
@@ -432,7 +432,7 @@ di mana $T$ adalah jumlah pohon, $L$ adalah jumlah daun maksimum, dan $D$ adalah
 Plot visual seperti *Waterfall Plot* atau *Force Plot* sangat berguna bagi praktisi sains data, tetapi tidak dapat dipahami oleh nasabah awam. Kita harus mengubah atribusi matematis $\phi_i$ menjadi narasi bahasa manusia yang transparan dan dapat ditindaklanjuti (*actionable*):
 
 <p align="center">
-  <img src="/images/teaching/ensemble-xai/58_bank_explanation_comparison.png" alt="Transformasi Penjelasan Model Bank Sebelum dan Sesudah XAI" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
+  <img src="/images/teaching/ensemble-xai/58_bank_explanation_comparison.png" loading="lazy" width="1500" height="844" alt="Transformasi Penjelasan Model Bank Sebelum dan Sesudah XAI" style="border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.12); max-width: 100%; height: auto;" />
   <br>
   <em>Gambar 6: Transformasi dari notifikasi penolakan black-box dingin menjadi adverse action notice yang manusiawi dan transparan.</em>
 </p>
@@ -508,7 +508,7 @@ Berikut adalah panduan 5 langkah yang dapat Anda terapkan langsung pada proyek *
 6. **Library Python Terkait**:
    - [`shap`](https://github.com/shap/shap): Implementasi standar industri untuk Shapley values & TreeSHAP.
    - [`interpret`](https://github.com/interpretml/interpret): Framework interpretasi dari Microsoft Research termasuk Explainable Boosting Machines (EBM).
-   - [`scikit-learn.inspection`](https://scikit-learn.org/stable/modules/classes.html#module-sklearn.inspection): Modul bawaan untuk `permutation_importance` dan `PartialDependenceDisplay`.
+   - [`scikit-learn.inspection`](https://scikit-learn.org/stable/api/sklearn.inspection.html): Modul bawaan untuk `permutation_importance` dan `PartialDependenceDisplay`.
 
 ---
 

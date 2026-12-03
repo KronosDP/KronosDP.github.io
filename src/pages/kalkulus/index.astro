@@ -5,7 +5,7 @@ import Icon from '../../components/Icon.astro';
 
 <BaseLayout lang="id" title="Portal Latihan Kalkulus 1" description="Kumpulan soal dan pembahasan interaktif CSGE601012, Semester Pendek 2026.">
   <div class="kalkulus" id="kalkulus-app">
-    <button id="kalkulus-menu-toggle" class="kalkulus-menu-toggle" type="button" aria-label="Buka daftar pekerjaan rumah" aria-haspopup="dialog" aria-controls="kalkulus-drawer" aria-expanded="false">
+    <button id="kalkulus-menu-toggle" class="kalkulus-menu-toggle" data-needs-data type="button" aria-label="Buka daftar pekerjaan rumah" aria-haspopup="dialog" aria-controls="kalkulus-drawer" aria-expanded="false">
       <Icon name="menu" size={20} />
     </button>
 
@@ -16,7 +16,7 @@ import Icon from '../../components/Icon.astro';
         <h1 class="kalkulus-brand-title">Kalkulus 1</h1>
         <p class="kalkulus-brand-subtitle">SP 2026 Homework Portal</p>
       </div>
-      <nav class="kalkulus-nav">
+      <nav class="kalkulus-nav" data-needs-data>
         <p class="eyebrow">// daftar pekerjaan rumah</p>
         <ul id="kalkulus-pr-list" class="kalkulus-pr-list"></ul>
       </nav>
@@ -30,16 +30,16 @@ import Icon from '../../components/Icon.astro';
     <div class="kalkulus-main">
       <header class="kalkulus-header">
         <div>
-          <h2 id="kalkulus-active-title" class="kalkulus-active-title">Memuat data…</h2>
-          <p id="kalkulus-active-subtitle" class="kalkulus-active-subtitle">Silakan pilih PR di bilah samping</p>
+          <h2 id="kalkulus-active-title" class="kalkulus-active-title">Latihan Kalkulus 1</h2>
+          <p id="kalkulus-active-subtitle" class="kalkulus-active-subtitle" role="status">Soal dan pembahasan juga tersedia dalam format PDF.</p>
         </div>
-        <div class="kalkulus-header__actions">
-          <a id="kalkulus-download-problem" href="#" class="btn btn--ghost" target="_blank"><Icon name="file-pdf" size={13} />Soal PDF</a>
-          <a id="kalkulus-download-solution" href="#" class="btn btn--ghost" target="_blank"><Icon name="file-pdf" size={13} />Solusi PDF</a>
+        <div class="kalkulus-header__actions" data-needs-data>
+          <a id="kalkulus-download-problem" class="btn btn--ghost" target="_blank"><Icon name="file-pdf" size={13} />Soal PDF</a>
+          <a id="kalkulus-download-solution" class="btn btn--ghost" target="_blank"><Icon name="file-pdf" size={13} />Solusi PDF</a>
         </div>
       </header>
 
-      <section class="kalkulus-controls">
+      <section class="kalkulus-controls" data-needs-data>
         <div class="kalkulus-mode-switch" role="group" aria-label="Mode latihan">
           <button id="kalkulus-mode-inline" class="pill filter-chip is-active" data-mode="inline">Satu Halaman (Reveal)</button>
           <button id="kalkulus-mode-separate" class="pill filter-chip" data-mode="separate">Halaman Terpisah</button>
@@ -56,16 +56,21 @@ import Icon from '../../components/Icon.astro';
         <button id="kalkulus-tab-solutions" class="kalkulus-tab" data-tab="solutions">Daftar Solusi</button>
       </div>
 
-      <section id="kalkulus-content" class="kalkulus-content">
-        <div class="kalkulus-loading">
-          <p>Memuat dan merender soal matematika…</p>
-        </div>
-      </section>
+      <div class="kalkulus-fallback">
+        <a class="btn btn--ghost" href="/teaching/2026-06-19-kalkulus-1-sp-portal/#arsip-pr">Buka arsip soal dan solusi (PDF)</a>
+        <button class="btn btn--primary" id="kalkulus-retry" type="button" hidden>Coba lagi</button>
+      </div>
+      <section id="kalkulus-content" class="kalkulus-content" data-needs-data></section>
     </div>
   </div>
 </BaseLayout>
 
 <style>
+  .kalkulus:not([data-ready]) [data-needs-data],
+  .kalkulus[data-ready] .kalkulus-fallback,
+  #kalkulus-retry[hidden] {
+    display: none;
+  }
   .kalkulus {
     display: grid;
     grid-template-columns: 280px 1fr;
@@ -253,7 +258,7 @@ import Icon from '../../components/Icon.astro';
     border-bottom-color: var(--color-accent);
   }
 
-  .kalkulus-loading {
+  .kalkulus-fallback {
     color: var(--color-muted);
     padding: 48px 0;
     text-align: center;

@@ -57,6 +57,7 @@ const sidebarEl = el('kalkulus-sidebar');
 const drawer = el<HTMLDialogElement>('kalkulus-drawer');
 const closeDrawer = el<HTMLButtonElement>('kalkulus-drawer-close');
 const mobileLayout = window.matchMedia('(max-width: 900px)');
+const retryBtn = el<HTMLButtonElement>('kalkulus-retry');
 
 // The source data writes display-math environments (align*, gather*, ...)
 // bare, without $$/\[ \] delimiters -- MathJax (the old renderer) detects
@@ -74,17 +75,25 @@ function wrapBareMathEnvironments(html: string): string {
 }
 
 async function init() {
+  retryBtn.hidden = true;
+  activeSubtitleEl.textContent = 'Memuat soal dan pembahasan…';
   try {
     const res = await fetch('/kalkulus/problems_data.json');
     if (!res.ok) throw new Error('Gagal mengambil data PR.');
-    state.data = await res.json();
+    const data: KalkulusData = await res.json();
+    if (!Array.isArray(data?.prs) || !data.prs.length) throw new Error('Data PR tidak tersedia.');
+    state.data = data;
     renderSidebar();
-    setupEventListeners();
     parseUrlHash();
     renderContent();
-  } catch (error) {
-    showEmptyState('Terjadi Kesalahan', error instanceof Error ? error.message : String(error));
+  } catch {
+    activeTitleEl.textContent = 'Latihan Kalkulus 1';
+    activeSubtitleEl.textContent = 'Gagal memuat soal. Coba lagi atau buka arsip PDF.';
+    retryBtn.hidden = false;
+    return;
   }
+  setupEventListeners();
+  el('kalkulus-app').dataset.ready = '';
 }
 
 function showEmptyState(title: string, message: string) {
@@ -110,7 +119,7 @@ function renderSidebar() {
     button.innerHTML = `<span class="kalkulus-pr-item__num">PR ${pr.pr_number}</span><span class="kalkulus-pr-item__title">${pr.pr_title}</span>`;
     button.addEventListener('click', () => {
       state.activePR = pr.pr_number;
-      pushFragment('pr' + pr.pr_number);
+      pushListFragment();
       highlightActivePr();
       if (drawer.open) drawer.close();
       clearSearch();
@@ -146,6 +155,8 @@ function renderContentInner() {
   contentEl.innerHTML = '';
 
   const separate = state.mode === 'separate';
+  modeInlineBtn.classList.toggle('is-active', !separate);
+  modeSeparateBtn.classList.toggle('is-active', separate);
   separateTabsEl.style.display = separate ? 'flex' : 'none';
   tabProblemsBtn.classList.toggle('is-active', state.activeTab === 'problems');
   tabSolutionsBtn.classList.toggle('is-active', state.activeTab === 'solutions');
@@ -271,8 +282,9 @@ function pushFragment(id: string) {
   if (location.hash !== hash) history.pushState(null, '', hash);
 }
 
-function clearCardFragment() {
-  if (/^#(?:prob|sol)-/.test(location.hash)) history.replaceState(null, '', '#pr' + state.activePR);
+function pushListFragment() {
+  const tab = state.mode === 'separate' ? '-' + state.activeTab : '';
+  pushFragment('pr' + state.activePR + tab);
 }
 
 function scrollToCard(cardId: string) {
@@ -344,17 +356,15 @@ function setupEventListeners() {
 
 function setMode(mode: Mode) {
   if (state.mode === mode) return;
-  clearCardFragment();
   state.mode = mode;
-  modeInlineBtn.classList.toggle('is-active', mode === 'inline');
-  modeSeparateBtn.classList.toggle('is-active', mode === 'separate');
+  pushListFragment();
   renderContent();
 }
 
 function setTab(tab: Tab) {
   if (state.activeTab === tab) return;
-  clearCardFragment();
   state.activeTab = tab;
+  pushListFragment();
   renderContent();
 }
 
@@ -367,18 +377,15 @@ function clearSearch() {
 function parseUrlHash() {
   const hash = window.location.hash;
   const cardMatch = hash.match(/^#(prob|sol)-pr(\d+)-t([0-9]+)-p([0-9]+)$/);
-  const prMatch = hash.match(/^#pr(\d+)$/);
+  const prMatch = hash.match(/^#pr(\d+)(?:-(problems|solutions))?$/);
 
   const number = hash ? Number(cardMatch?.[2] ?? prMatch?.[1]) : 1;
   if (!state.data?.prs.some((pr) => pr.pr_number === number)) return;
   state.activePR = number;
+  state.mode = cardMatch || prMatch?.[2] ? 'separate' : 'inline';
+  state.activeTab = cardMatch?.[1] === 'sol' || prMatch?.[2] === 'solutions' ? 'solutions' : 'problems';
   highlightActivePr();
   if (cardMatch) {
-    const [, kind] = cardMatch;
-    state.mode = 'separate';
-    state.activeTab = kind === 'prob' ? 'problems' : 'solutions';
-    modeInlineBtn.classList.remove('is-active');
-    modeSeparateBtn.classList.add('is-active');
     scrollToCard(hash.substring(1));
   }
 }
@@ -389,4 +396,5 @@ function highlightActivePr() {
   });
 }
 
+retryBtn.addEventListener('click', init);
 init();

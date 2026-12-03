@@ -64,6 +64,44 @@ test('the archive describes the right sets and serves the same PDFs as the porta
   }
 });
 
+test('Back and Forward restore the question list and the selected solution', async ({ page }) => {
+  await page.goto('/kalkulus/#pr1');
+  await page.locator('#kalkulus-mode-separate').click();
+  const question = page.locator('#prob-pr1-t5-p1 .jump-to-sol-btn');
+  await question.click();
+  const solution = page.locator('#sol-pr1-t5-p1.solution-card');
+  await expect(solution).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#pr1-problems$/);
+  await expect(question).toBeVisible();
+  await expect(page.locator('.solution-card')).toHaveCount(0);
+  await page.reload();
+  await expect(question).toBeVisible();
+  await page.goForward();
+  await expect(page).toHaveURL(/#sol-pr1-t5-p1$/);
+  await expect(solution).toBeVisible();
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/#pr1$/);
+  await expect(page.locator('#prob-pr1-t5-p1 .toggle-sol-btn')).toBeVisible();
+});
+
+test('a failed homework request offers the archive and retries the original deep link', async ({ page }) => {
+  await page.route('**/kalkulus/problems_data.json', route => route.abort(), { times: 1 });
+  await page.goto('/kalkulus/#sol-pr4-t1-p1');
+  await expect(page.getByRole('status')).toContainText('Gagal memuat soal');
+  await expect(page.locator('#kalkulus-download-problem')).toBeHidden();
+  await expect(page.locator('#kalkulus-download-solution')).toBeHidden();
+  await expect(page.locator('#kalkulus-mode-separate')).toBeHidden();
+  const archive = page.getByRole('link', { name: 'Buka arsip soal dan solusi (PDF)' });
+  await expect(archive).toBeVisible();
+  await expect(archive).toHaveAttribute('href', '/teaching/2026-06-19-kalkulus-1-sp-portal/#arsip-pr');
+  await page.getByRole('button', { name: 'Coba lagi' }).click();
+  await expect(page.locator('#sol-pr4-t1-p1.solution-card')).toBeVisible();
+  await expect(page.locator('#kalkulus-download-solution')).toHaveAttribute('href', 'pr4/main_sol.pdf');
+  await expect(archive).toHaveCount(0);
+});
+
 test('set 6 opens from a deep link and exposes every exercise and both PDFs', async ({ page }) => {
   await page.goto('/kalkulus/#pr6');
   await expect(page.locator('#kalkulus-active-title')).toContainText('PR 6');
