@@ -31,7 +31,7 @@ function isActive(href: string) {
     <nav class="masthead__nav" aria-label="Primary">
       {
         navItems.map((item) => (
-          <a href={item.href} class:list={['masthead__link', { 'is-active': isActive(item.href) }]}>
+          <a href={item.href} aria-current={isActive(item.href) ? (path === item.href ? 'page' : 'location') : undefined} class:list={['masthead__link', { 'is-active': isActive(item.href) }]}>
             {item.label}
           </a>
         ))
@@ -46,7 +46,7 @@ function isActive(href: string) {
       <a href="/cv/resume-ai.pdf" class="btn btn--primary btn--nav" aria-label="Download CV" data-analytics="download_pdf" download>
         <Icon name="download" size={13} /><span>Download CV</span>
       </a>
-      <button class="masthead__toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+      <button class="masthead__toggle" id="nav-toggle" hidden aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
         <span class="masthead__toggle-icon masthead__toggle-icon--menu"><Icon name="menu" size={20} /></span>
         <span class="masthead__toggle-icon masthead__toggle-icon--close"><Icon name="close" size={20} /></span>
       </button>
@@ -56,13 +56,21 @@ function isActive(href: string) {
   <nav id="mobile-nav" class="masthead__mobile-nav" aria-label="Primary, mobile">
     {
       navItems.map((item) => (
-        <a href={item.href} class:list={['masthead__mobile-link', { 'is-active': isActive(item.href) }]}>
+        <a href={item.href} tabindex="0" aria-current={isActive(item.href) ? (path === item.href ? 'page' : 'location') : undefined} class:list={['masthead__mobile-link', { 'is-active': isActive(item.href) }]}>
           {item.label}
         </a>
       ))
     }
   </nav>
 </header>
+<noscript>
+  <style is:inline>
+    @media (max-width: 900px) {
+      .masthead { position: static !important; }
+      #mobile-nav { display: flex; max-height: none; }
+    }
+  </style>
+</noscript>
 
 <style>
   .masthead {
@@ -213,23 +221,8 @@ function isActive(href: string) {
     flex-direction: column;
     border-top: 1px solid var(--color-border);
     background: var(--color-canvas);
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      max-height var(--duration-slow) var(--ease-in-out),
-      opacity var(--duration-base) var(--ease-out),
-      visibility 0s linear var(--duration-slow);
-  }
-  .masthead__mobile-nav.is-open {
-    max-height: 420px;
-    opacity: 1;
-    visibility: visible;
-    transition:
-      max-height var(--duration-slow) var(--ease-in-out),
-      opacity var(--duration-base) var(--ease-out),
-      visibility 0s linear 0s;
+    max-height: calc(100dvh - var(--masthead-min-height) - 1px);
+    overflow-y: auto;
   }
   .masthead__mobile-link {
     padding: 14px var(--gutter-mobile);
@@ -246,20 +239,27 @@ function isActive(href: string) {
     padding-left: calc(var(--gutter-mobile) + 4px);
   }
   .masthead__mobile-link.is-active {
+    text-decoration: underline;
+    text-underline-offset: 4px;
     color: var(--color-accent);
   }
 
   @media (max-width: 900px) {
-    .masthead__mobile-nav {
+    .masthead__mobile-nav.is-open {
       display: flex;
     }
     .masthead__nav,
     .masthead__social {
       display: none;
     }
-    .masthead__toggle {
+    .masthead__toggle:not([hidden]) {
       display: flex;
     }
+  }
+
+  @media (max-width: 370px) {
+    .masthead__inner, .masthead__actions { gap: 6px; }
+    .masthead__brand { font-size: 13px; }
   }
 
   @media (max-width: 520px) {
@@ -291,6 +291,11 @@ function isActive(href: string) {
   });
 
   const header = document.querySelector('.masthead');
+  if (toggle) toggle.hidden = false;
+  document.addEventListener('focusin', (event) => {
+    if (event.target instanceof Node && !header?.contains(event.target) &&
+        toggle?.getAttribute('aria-expanded') === 'true') setMenuOpen(false);
+  });
   const updateScrolledState = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
   updateScrolledState();
   window.addEventListener('scroll', updateScrolledState, { passive: true });

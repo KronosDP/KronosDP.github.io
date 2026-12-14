@@ -1,4 +1,5 @@
 ---
+import { imageSize } from '../../lib/image-size';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
@@ -13,7 +14,7 @@ const courses = [
 ];
 ---
 
-<BaseLayout title="Teaching" description="Teaching assistant material at the Faculty of Computer Science, University of Indonesia.">
+<BaseLayout title="Teaching" pageType="CollectionPage" description="Teaching assistant material at the Faculty of Computer Science, University of Indonesia.">
   <section class="container page-header" data-reveal>
     <span class="eyebrow">// teaching</span>
     <h1 class="page-header__title">Five courses, and the tools I built for them</h1>
@@ -42,7 +43,7 @@ const courses = [
           <a href="/teaching/2026-06-19-kalkulus-1-sp-portal/#arsip-pr" class="btn btn--ghost">PDF archive, sets 1-6</a>
         </div>
       </div>
-      <img src="/images/teaching/kalkulus-portal.png" alt="Kalkulus 1 Practice Portal: problem viewer with LaTeX math rendering" class="featured-tool__figure featured-tool__screenshot" loading="lazy" />
+      <img src="/images/teaching/kalkulus-portal.png" {...imageSize('/images/teaching/kalkulus-portal.png')} alt="Kalkulus 1 Practice Portal: problem viewer with LaTeX math rendering" class="featured-tool__figure featured-tool__screenshot" loading="lazy" />
     </div>
   </section>
 
@@ -55,7 +56,7 @@ const courses = [
       {
         entries.map((entry, i) => (
           <a href={`/teaching/${entry.data.slug}/`} class="notes-list__item" data-reveal style={`--reveal-delay: ${Math.min(i, 5) * 45}ms;`}>
-            <span class="notes-list__date">{entry.data.date.toISOString().slice(0, 10)}</span>
+            <span class="notes-list__date">{entry.data.date.toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' })}</span>
             <span>
               <span class="notes-list__title">{entry.data.title}</span>
               {entry.data.excerpt && <span class="notes-list__excerpt">{entry.data.excerpt}</span>}

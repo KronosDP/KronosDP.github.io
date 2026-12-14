@@ -228,7 +228,11 @@ test('the image viewer contains and restores keyboard focus', async ({ page }) =
   const close = dialog.getByRole('button', { name: 'Close image' });
   await image.click();
   await expect(close).toBeFocused();
+  const full = dialog.getByRole('link', { name: /Open full-size image/ });
+  await expect(full).toHaveAttribute('href', await image.evaluate((img: HTMLImageElement) => img.currentSrc));
   for (const key of ['Tab', 'Shift+Tab']) {
+    await page.keyboard.press(key);
+    await expect(full).toBeFocused();
     await page.keyboard.press(key);
     await expect(close).toBeFocused();
   }

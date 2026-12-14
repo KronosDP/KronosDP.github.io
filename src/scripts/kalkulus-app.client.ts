@@ -11,6 +11,7 @@ interface Problem {
 interface Topic {
   topic_name: string;
   points: string;
+  instructions?: string;
   problems: Problem[];
 }
 interface PR {
@@ -57,6 +58,21 @@ const sidebarEl = el('kalkulus-sidebar');
 const drawer = el<HTMLDialogElement>('kalkulus-drawer');
 const closeDrawer = el<HTMLButtonElement>('kalkulus-drawer-close');
 const mobileLayout = window.matchMedia('(max-width: 900px)');
+const notice = el('kalkulus-notice');
+const expanded = new Set<string>();
+const overflowObserver = new ResizeObserver((entries) => {
+  for (const { target } of entries) {
+    if (target.scrollWidth > target.clientWidth && target.clientWidth > 0) {
+      target.setAttribute('tabindex', '0');
+      target.setAttribute('role', 'region');
+      const label = target.previousElementSibling?.querySelector('.card-label')?.textContent;
+      target.setAttribute('aria-label', label + ' · Geser untuk membaca rumus');
+    } else {
+      for (const key of ['tabindex', 'aria-label', 'role']) target.removeAttribute(key);
+    }
+  }
+});
+
 const retryBtn = el<HTMLButtonElement>('kalkulus-retry');
 
 // The source data writes display-math environments (align*, gather*, ...)
@@ -84,16 +100,16 @@ async function init() {
     if (!Array.isArray(data?.prs) || !data.prs.length) throw new Error('Data PR tidak tersedia.');
     state.data = data;
     renderSidebar();
-    parseUrlHash();
-    renderContent();
+    el('kalkulus-app').dataset.ready = '';
+    restoreLocation();
   } catch {
+    delete el('kalkulus-app').dataset.ready;
     activeTitleEl.textContent = 'Latihan Kalkulus 1';
     activeSubtitleEl.textContent = 'Gagal memuat soal. Coba lagi atau buka arsip PDF.';
     retryBtn.hidden = false;
     return;
   }
   setupEventListeners();
-  el('kalkulus-app').dataset.ready = '';
 }
 
 function showEmptyState(title: string, message: string) {
@@ -118,24 +134,41 @@ function renderSidebar() {
     button.dataset.pr = String(pr.pr_number);
     button.innerHTML = `<span class="kalkulus-pr-item__num">PR ${pr.pr_number}</span><span class="kalkulus-pr-item__title">${pr.pr_title}</span>`;
     button.addEventListener('click', () => {
-      state.activePR = pr.pr_number;
-      pushListFragment();
       if (drawer.open) drawer.close();
-      clearSearch();
+      if (state.activePR === pr.pr_number && notice.hidden) return;
+      state.activePR = pr.pr_number;
+      setSearch('');
+      pushListFragment();
       renderContent();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     });
     li.appendChild(button);
     prListEl.appendChild(li);
   }
 }
 
+const symbols: Record<string, string> = {
+  '√': '\\sqrt', '∫': '\\int', 'π': '\\pi', '∞': '\\infty', '≤': '\\le', '≥': '\\ge',
+  '→': '\\to', 'δ': '\\delta', 'ε': '\\epsilon', 'θ': '\\theta', '−': '-', '∑': '\\sum',
+};
+
+function searchable(text: string) {
+  return text.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[√∫π∞≤≥→δεθ−∑]/g, (ch) => symbols[ch]);
+}
+
+let pendingFilter: number | undefined;
+let renderedHash = '';
+
 function renderContent() {
+  window.clearTimeout(pendingFilter);
+  overflowObserver.disconnect();
   // Fade the swap rather than snapping straight to new content: hide,
   // rebuild synchronously, then let it fade back in on the next frame.
   // The timeout is a safety net if rAF never fires (e.g. a backgrounded
   // tab), so the content can't get stuck invisible.
   contentEl.classList.add('is-fading');
   renderContentInner();
+  renderedHash = location.hash;
   const reveal = () => contentEl.classList.remove('is-fading');
   requestAnimationFrame(reveal);
   setTimeout(reveal, 200);
@@ -150,7 +183,9 @@ function renderContentInner() {
   for (const button of prListEl.querySelectorAll('button')) {
     button.setAttribute('aria-current', String(Number(button.dataset.pr) === pr.pr_number));
   }
-  activeSubtitleEl.textContent = 'Materi latihan mahasiswa untuk persiapan ujian.';
+  activeSubtitleEl.textContent = pr.pr_number === 6
+    ? 'Total bobot topik sesuai lembar soal asli adalah 105 poin.'
+    : 'Materi latihan mahasiswa untuk persiapan ujian.';
   downloadProblemEl.href = pr.pdf_url;
   downloadSolutionEl.href = pr.sol_pdf_url;
 
@@ -168,19 +203,17 @@ function renderContentInner() {
   }
 
   let topics = pr.topics.map((topic, index) => ({ ...topic, number: index + 1 }));
-  if (state.searchQuery) {
-    const query = state.searchQuery.toLowerCase();
+  const query = searchable(state.searchQuery);
+  if (query) {
     topics = topics
       .map((topic) => ({
         ...topic,
-        problems: topic.problems.filter(
-          (p) =>
-            p.problem_raw.toLowerCase().includes(query) ||
-            p.solution_raw.toLowerCase().includes(query) ||
-            topic.topic_name.toLowerCase().includes(query),
+        problems: topic.problems.filter((p) =>
+          [topic.topic_name, topic.instructions ?? '', p.problem_raw, p.solution_raw]
+            .some((text) => searchable(text).includes(query)),
         ),
       }))
-      .filter((t) => t.problems.length > 0 || t.topic_name.toLowerCase().includes(query));
+      .filter((t) => t.problems.length > 0);
 
     if (topics.length === 0) {
       showEmptyState('Pencarian tidak ditemukan', `Tidak ada soal atau solusi yang cocok dengan kata kunci "${state.searchQuery}".`);
@@ -188,72 +221,69 @@ function renderContentInner() {
     }
   }
 
-  if (!separate) {
-    for (const topic of topics) {
-      const section = document.createElement('div');
-      section.className = 'topic-section';
-      section.innerHTML = `<header class="topic-header"><h2 class="topic-title">Topik ${topic.number}: ${topic.topic_name}</h2><span class="topic-points">${topic.points} Poin</span></header>`;
-      const list = document.createElement('div');
-      list.className = 'card-list';
-
-      for (const prob of topic.problems) {
-        const pId = `prob-pr${pr.pr_number}-t${topic.number}-p${prob.id}`;
-        const sId = `sol-pr${pr.pr_number}-t${topic.number}-p${prob.id}`;
-        const wrapper = document.createElement('div');
-        wrapper.innerHTML = `
-          <div class="problem-card" id="${pId}">
-            <div class="card-header"><span class="card-label">Soal ${topic.number}.${prob.id}</span><button class="card-btn toggle-sol-btn" aria-expanded="false" aria-controls="${sId}">Tampilkan Solusi</button></div>
-            <div class="card-body">${wrapBareMathEnvironments(prob.problem_html)}</div>
+  for (const topic of topics) {
+    const section = document.createElement('div');
+    section.className = 'topic-section';
+    section.innerHTML = `<header class="topic-header"><h2 class="topic-title">Topik ${topic.number}: ${topic.topic_name}</h2><span class="topic-points">${topic.points} Poin</span></header>`;
+    if (topic.instructions) {
+      const instructions = document.createElement('p');
+      instructions.textContent = topic.instructions;
+      section.append(instructions);
+    }
+    const list = document.createElement('div');
+    list.className = 'card-list';
+    for (const prob of topic.problems) {
+      const number = `${topic.number}.${prob.id}`;
+      const suffix = `pr${pr.pr_number}-t${topic.number}-p${prob.id}`;
+      const pId = 'prob-' + suffix;
+      const sId = 'sol-' + suffix;
+      const wrapper = document.createElement('div');
+      const parts = prob.problem_html.includes('<ol') ? ' has-subparts' : '';
+      const question = `
+        <div class="problem-card" id="${pId}">
+          <div class="card-header"><span class="card-label">Soal ${number}</span>
+            ${separate
+              ? `<button class="card-btn jump-to-sol-btn" aria-label="Lihat Solusi ${number}" data-target-tab="solutions" data-target-id="${sId}">Lihat Solusi &rarr;</button>`
+              : `<button class="card-btn toggle-sol-btn" data-number="${number}" aria-expanded="false" aria-controls="${sId}">Tampilkan Solusi</button>`}
           </div>
-          <div class="solution-collapse" id="${sId}">
-            <div class="solution-card">
-              <div class="card-header"><span class="card-label">Solusi Soal ${topic.number}.${prob.id}</span><button class="card-btn card-btn-teal hide-sol-btn">Sembunyikan</button></div>
-              <div class="card-body">${wrapBareMathEnvironments(prob.solution_html)}</div>
-            </div>
-          </div>`;
-        list.appendChild(wrapper);
-      }
-      section.appendChild(list);
-      contentEl.appendChild(section);
+          <div class="card-body${parts}">${wrapBareMathEnvironments(prob.problem_html)}</div>
+        </div>`;
+      const answer = `
+        <div class="solution-card" ${separate ? `id="${sId}"` : ''}>
+          <div class="card-header"><span class="card-label">Solusi Soal ${number}</span>
+            ${separate
+              ? `<button class="card-btn card-btn-teal jump-to-prob-btn" aria-label="Kembali ke Soal ${number}" data-target-tab="problems" data-target-id="${pId}">&larr; Kembali ke Soal</button>`
+              : `<button class="card-btn card-btn-teal hide-sol-btn" aria-label="Sembunyikan dan kembali ke soal ${number}">Sembunyikan</button>`}
+          </div>
+          <div class="card-body${parts}">${wrapBareMathEnvironments(prob.solution_html)}</div>
+        </div>`;
+      wrapper.innerHTML = separate
+        ? (state.activeTab === 'problems' ? question : answer)
+        : question + `<div class="solution-collapse" id="${sId}">${answer}</div>`;
+      list.append(wrapper);
     }
-    setupInlineToggles();
-  } else {
-    for (const topic of topics) {
-      const section = document.createElement('div');
-      section.className = 'topic-section';
-      section.innerHTML = `<header class="topic-header"><h2 class="topic-title">Topik ${topic.number}: ${topic.topic_name}</h2><span class="topic-points">${topic.points} Poin</span></header>`;
-      const list = document.createElement('div');
-      list.className = 'card-list';
-
-      for (const prob of topic.problems) {
-        const pId = `prob-pr${pr.pr_number}-t${topic.number}-p${prob.id}`;
-        const sId = `sol-pr${pr.pr_number}-t${topic.number}-p${prob.id}`;
-        const card = document.createElement('div');
-        if (state.activeTab === 'problems') {
-          card.innerHTML = `<div class="problem-card" id="${pId}"><div class="card-header"><span class="card-label">Soal ${topic.number}.${prob.id}</span><button class="card-btn jump-to-sol-btn" data-target-tab="solutions" data-target-id="${sId}">Lihat Solusi &rarr;</button></div><div class="card-body">${wrapBareMathEnvironments(prob.problem_html)}</div></div>`;
-        } else {
-          card.innerHTML = `<div class="solution-card" id="${sId}"><div class="card-header"><span class="card-label">Solusi Soal ${topic.number}.${prob.id}</span><button class="card-btn card-btn-teal jump-to-prob-btn" data-target-tab="problems" data-target-id="${pId}">&larr; Kembali ke Soal</button></div><div class="card-body">${wrapBareMathEnvironments(prob.solution_html)}</div></div>`;
-        }
-        list.appendChild(card);
-      }
-      section.appendChild(list);
-      contentEl.appendChild(section);
-    }
-    setupSeparateJumpLinks();
+    section.append(list);
+    contentEl.append(section);
   }
-
+  if (separate) setupSeparateJumpLinks();
+  else setupInlineToggles();
   renderMath();
+  for (const body of contentEl.querySelectorAll('.card-body')) overflowObserver.observe(body);
 }
 
 function setupInlineToggles() {
   document.querySelectorAll<HTMLButtonElement>('.toggle-sol-btn').forEach((btn) => {
     const target = el(btn.getAttribute('aria-controls')!);
     function setOpen(isOpen: boolean) {
+      if (isOpen) expanded.add(target.id);
+      else expanded.delete(target.id);
       target.classList.toggle('open', isOpen);
       btn.setAttribute('aria-expanded', String(isOpen));
       btn.textContent = isOpen ? 'Sembunyikan' : 'Tampilkan Solusi';
+      btn.setAttribute('aria-label', btn.textContent + ' ' + btn.dataset.number);
       btn.classList.toggle('card-btn-teal', isOpen);
     }
+    setOpen(expanded.has(target.id));
     btn.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'));
     target.querySelector('.hide-sol-btn')!.addEventListener('click', () => {
       setOpen(false);
@@ -265,6 +295,8 @@ function setupInlineToggles() {
 function setupSeparateJumpLinks() {
   document.querySelectorAll<HTMLButtonElement>('.jump-to-sol-btn, .jump-to-prob-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const fromCard = btn.closest('.problem-card, .solution-card')!.id;
+      history.replaceState({ query: state.searchQuery, fromCard }, '');
       state.activeTab = btn.dataset.targetTab as Tab;
       pushFragment(btn.dataset.targetId!);
       renderContent();
@@ -274,23 +306,46 @@ function setupSeparateJumpLinks() {
 }
 
 function pushFragment(id: string) {
+  notice.hidden = true;
   const hash = '#' + id;
-  if (location.hash !== hash) history.pushState(null, '', hash);
+  if (location.hash !== hash) history.pushState({ query: state.searchQuery }, '', hash);
+}
+
+function listFragment() {
+  const tab = state.mode === 'separate' ? '-' + state.activeTab : '';
+  return 'pr' + state.activePR + tab;
 }
 
 function pushListFragment() {
-  const tab = state.mode === 'separate' ? '-' + state.activeTab : '';
-  pushFragment('pr' + state.activePR + tab);
+  pushFragment(listFragment());
 }
 
-function scrollToCard(cardId: string) {
-  setTimeout(() => {
-    const card = document.getElementById(cardId);
-    if (!card) return;
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    card.classList.add('highlight-pulse');
-    setTimeout(() => card.classList.remove('highlight-pulse'), 1600);
-  }, 150);
+async function scrollToCard(cardId: string) {
+  const card = document.getElementById(cardId);
+  if (!card) return;
+  const button = card.querySelector('button');
+  const align = () => card.scrollIntoView({ behavior: 'instant', block: 'start' });
+  button?.focus({ preventScroll: true });
+  align();
+  // On a direct visit, native fragment navigation can reset focus at load.
+  // Never take focus back from a control the visitor has moved to.
+  if (document.readyState !== 'complete') {
+    await new Promise<void>((resolve) => window.addEventListener('load', () => resolve(), { once: true }));
+    await new Promise(requestAnimationFrame);
+    if (!card.isConnected) return;
+    if (document.activeElement === document.body || document.activeElement === card) {
+      button?.focus({ preventScroll: true });
+    }
+  }
+  // Typesetting and diagrams above the target can still change its position.
+  const images = Array.from(contentEl.querySelectorAll('img'))
+    .filter((img) => img.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING)
+    .map((img) => img.decode().catch(() => {}));
+  await Promise.all([document.fonts.ready, ...images]);
+  if (!card.isConnected || !card.contains(document.activeElement)) return;
+  align();
+  card.classList.add('highlight-pulse');
+  setTimeout(() => card.classList.remove('highlight-pulse'), 1600);
 }
 
 function renderMath() {
@@ -312,24 +367,46 @@ function setupEventListeners() {
   tabProblemsBtn.addEventListener('click', () => setTab('problems'));
   tabSolutionsBtn.addEventListener('click', () => setTab('solutions'));
 
-  let searchTimeout: ReturnType<typeof setTimeout>;
-  searchInputEl.addEventListener('input', (e) => {
-    const value = (e.target as HTMLInputElement).value;
-    state.searchQuery = value;
-    clearSearchBtn.style.display = value ? 'block' : 'none';
-    clearTimeout(searchTimeout);
-    searchTimeout = setTimeout(renderContent, 300);
-  });
+  function filter(value: string) {
+    setSearch(value);
+    history.replaceState({ query: value }, '');
+    // Avoid typesetting every equation between rapid keystrokes.
+    window.clearTimeout(pendingFilter);
+    if (!value) {
+      renderContent();
+      return;
+    }
+    pendingFilter = window.setTimeout(() => {
+      // Only a search can remove a valid deep link. Never replace a new
+      // navigation while a previous filter is waiting to render.
+      const hash = location.hash;
+      if (hash !== renderedHash) return;
+      renderContent();
+      if (/^#(sol|prob)-/.test(hash) && !document.getElementById(hash.slice(1))) {
+        renderedHash = '#' + listFragment();
+        history.replaceState({ query: value }, '', renderedHash);
+      }
+    }, 150);
+  }
+  searchInputEl.addEventListener('input', () => filter(searchInputEl.value));
   clearSearchBtn.addEventListener('click', () => {
-    clearSearch();
-    renderContent();
+    filter('');
+    searchInputEl.focus();
   });
 
-  window.addEventListener('hashchange', () => {
-    clearSearch();
-    parseUrlHash();
-    renderContent();
+  document.querySelector('.skip-link')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    el('main').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   });
+  // Browsers can dispatch both events on a single history traversal.
+  function followHistory() {
+    if (location.hash !== renderedHash || (history.state?.query ?? '') !== state.searchQuery) {
+      restoreLocation();
+    }
+  }
+  window.addEventListener('popstate', followHistory);
+  window.addEventListener('hashchange', followHistory);
   menuToggleEl.addEventListener('click', () => {
     drawer.append(sidebarEl);
     drawer.showModal();
@@ -343,7 +420,7 @@ function setupEventListeners() {
   drawer.addEventListener('close', () => {
     drawer.before(sidebarEl);
     menuToggleEl.setAttribute('aria-expanded', 'false');
-    if (mobileLayout.matches) menuToggleEl.focus({ preventScroll: true });
+    if (mobileLayout.matches && !contentEl.contains(document.activeElement)) menuToggleEl.focus({ preventScroll: true });
   });
   mobileLayout.addEventListener('change', () => {
     if (!mobileLayout.matches && drawer.open) drawer.close();
@@ -364,25 +441,30 @@ function setTab(tab: Tab) {
   renderContent();
 }
 
-function clearSearch() {
-  searchInputEl.value = '';
-  state.searchQuery = '';
-  clearSearchBtn.style.display = 'none';
+function setSearch(value: string) {
+  if (searchInputEl.value !== value) searchInputEl.value = value;
+  state.searchQuery = value;
+  clearSearchBtn.style.display = value ? 'block' : 'none';
 }
 
-function parseUrlHash() {
-  const hash = window.location.hash;
-  const cardMatch = hash.match(/^#(prob|sol)-pr(\d+)-t([0-9]+)-p([0-9]+)$/);
-  const prMatch = hash.match(/^#pr(\d+)(?:-(problems|solutions))?$/);
-
-  const number = hash ? Number(cardMatch?.[2] ?? prMatch?.[1]) : 1;
-  if (!state.data?.prs.some((pr) => pr.pr_number === number)) return;
-  state.activePR = number;
-  state.mode = cardMatch || prMatch?.[2] ? 'separate' : 'inline';
-  state.activeTab = cardMatch?.[1] === 'sol' || prMatch?.[2] === 'solutions' ? 'solutions' : 'problems';
-  if (cardMatch) {
-    scrollToCard(hash.substring(1));
-  }
+function restoreLocation() {
+  if (!state.data) return;
+  if (drawer.open) drawer.close();
+  const hash = location.hash;
+  const card = hash.match(/^#(prob|sol)-pr([1-9]\d*)-t([1-9]\d*)-p([1-9]\d*)$/);
+  const list = hash.match(/^#pr([1-9]\d*)(?:-(problems|solutions))?$/);
+  const number = hash && hash !== '#main' ? Number(card?.[2] ?? list?.[1]) : 1;
+  const pr = state.data.prs.find((item) => item.pr_number === number);
+  const valid = pr && (!card || pr.topics[Number(card[3]) - 1]?.problems.some((p) => p.id === Number(card[4])));
+  state.activePR = pr?.pr_number ?? state.data.prs[0].pr_number;
+  state.mode = card || list?.[2] ? 'separate' : 'inline';
+  state.activeTab = card?.[1] === 'sol' || list?.[2] === 'solutions' ? 'solutions' : 'problems';
+  notice.hidden = Boolean(valid);
+  setSearch(valid ? history.state?.query ?? '' : '');
+  if (!valid) history.replaceState(null, '', '#' + listFragment());
+  renderContent();
+  const target = history.state?.fromCard ?? (valid && card ? hash.slice(1) : '');
+  if (target) scrollToCard(target);
 }
 
 retryBtn.addEventListener('click', init);

@@ -4,7 +4,7 @@ slug: 2023-12-19-before-uas
 lang: en
 type: Course Material
 venue: University of Indonesia
-course: Calculus 2
+course: Linear Algebra
 date: 2023-12-19 22:44:30 +0700
 excerpt: "A worked proof that A-transpose-A is invertible when A has full column rank."
 tags:

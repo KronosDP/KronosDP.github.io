@@ -80,6 +80,8 @@ a:hover {
 
 img {
   max-width: 100%;
+  /* width/height attributes reserve space; keep the aspect ratio when CSS narrows the image */
+  height: auto;
 }
 
 /* -------------------------------------------------------------------
@@ -332,6 +334,10 @@ button.card:hover {
     padding-left: var(--gutter-mobile);
     padding-right: var(--gutter-mobile);
   }
+}
+
+main#main {
+  scroll-margin-block-start: calc(var(--masthead-min-height) + 1rem);
 }
 
 .skip-link:not(:focus) {

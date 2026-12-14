@@ -6,6 +6,7 @@
       <line x1="6" y1="6" x2="18" y2="18"></line>
     </svg>
   </button>
+  <a id="lightbox-original" class="lightbox__original" target="_blank" rel="noopener">Open full-size image ↗</a>
   <img id="lightbox-image" class="lightbox__image" alt="" />
 </dialog>
 
@@ -16,9 +17,9 @@
   .identity-card__avatar,
   .article__prose img,
   .case-study__figure img {
-    cursor: zoom-in;
     transition: transform var(--duration-slow) var(--ease-out);
   }
+  img[data-zoomable] { cursor: zoom-in; }
   /* Zoom is only applied where a container clips the overflow, so the
      scaled image can't spill into neighboring content. */
   .project-card:hover .project-card__figure img,
@@ -39,7 +40,7 @@
     max-height: none;
     margin: 0;
     border: 0;
-    padding: 56px 24px;
+    padding: 68px 6px 20px;
     background: transparent;
     cursor: zoom-out;
   }
@@ -63,6 +64,15 @@
     border: 1px solid var(--color-border);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
     cursor: default;
+  }
+  .lightbox__original {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 8px;
+    color: var(--color-accent);
+    font-size: 14px;
+    cursor: pointer;
   }
   .lightbox__close {
     position: fixed;
@@ -97,9 +107,11 @@
   const dialog = document.querySelector<HTMLDialogElement>('#lightbox')!;
   const enlarged = document.querySelector<HTMLImageElement>('#lightbox-image')!;
   const closeButton = document.querySelector<HTMLButtonElement>('#lightbox-close')!;
+  const original = document.querySelector<HTMLAnchorElement>('#lightbox-original')!;
   let opener: HTMLElement;
 
   for (const image of document.querySelectorAll<HTMLImageElement>(ZOOMABLE_SELECTOR)) {
+    image.dataset.zoomable = '';
     const link = image.closest('a');
     const trigger: HTMLElement = link ?? image;
     if (link) {
@@ -116,6 +128,7 @@
       event.preventDefault();
       opener = trigger;
       enlarged.src = image.currentSrc || image.src;
+      original.href = enlarged.src;
       enlarged.alt = image.alt;
       dialog.showModal();
       closeButton.focus();
@@ -131,10 +144,9 @@
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener('keydown', (event) => {
-    // The close button is the only control in the image viewer.
     if (event.key === 'Tab') {
       event.preventDefault();
-      closeButton.focus();
+      (document.activeElement === closeButton ? original : closeButton).focus();
     }
   });
   dialog.addEventListener('close', () => opener?.focus({ preventScroll: true }));

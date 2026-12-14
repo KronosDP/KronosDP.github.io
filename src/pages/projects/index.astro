@@ -18,16 +18,15 @@ for (const cat of categoryOrder) {
 const writeupCount = allProjects.filter((p) => p.data.hasWriteup).length;
 ---
 
-<BaseLayout title="Projects" description={`${allProjects.length} projects, sorted by what they prove: research first, then production systems, then competitions.`}>
+<BaseLayout title="AI & Machine Learning Projects" pageType="CollectionPage" description={`${allProjects.length} projects in AI research, machine learning and software engineering, including work at NVIDIA and Meeting.ai.`}>
   <section class="container page-header" data-reveal>
     <span class="eyebrow">// projects</span>
-    <h1 class="page-header__title">{allProjects.length} projects, sorted by what they prove</h1>
+    <h1 class="page-header__title">{allProjects.length} projects in AI and software engineering</h1>
     <p class="page-header__lede">
-      Research first, then production systems, then competitions.
-      {writeupCount === 1 && ` Each card names the problem, the method and the outcome; the one with a full write-up is marked.`}
-      {writeupCount > 1 && ` Each card names the problem, the method and the outcome; the ${writeupCount} with write-ups are marked.`}
+      Explore research, production systems and competition projects.
+      {writeupCount > 0 && ` Read about the approach and results in ${writeupCount} project write-ups.`}
     </p>
-    <div class="filter-row" id="filter-row" role="group" aria-label="Filter projects by category">
+    <div class="filter-row" id="filter-row" hidden role="group" aria-label="Filter projects by category">
       <button class="pill filter-chip" aria-pressed="true" data-filter="all">All {allProjects.length}</button>
       {
         categoryCounts.map((c) => (
@@ -81,7 +80,7 @@ const writeupCount = allProjects.filter((p) => p.data.hasWriteup).length;
     line-height: 1.7;
     color: var(--color-muted);
   }
-  .filter-row {
+  .filter-row:not([hidden]) {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
@@ -116,15 +115,11 @@ const writeupCount = allProjects.filter((p) => p.data.hasWriteup).length;
   .grid-cell :global(.project-card) {
     height: 100%;
   }
-  .grid-cell.is-filtering-out {
-    opacity: 0;
-    transform: scale(0.96);
-  }
   .grid-cell.is-hidden {
     display: none;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1120px) {
     .featured-row {
       grid-template-columns: 1fr;
     }
@@ -143,26 +138,25 @@ const writeupCount = allProjects.filter((p) => p.data.hasWriteup).length;
   const chips = document.querySelectorAll<HTMLButtonElement>('.filter-chip');
   const cells = document.querySelectorAll<HTMLElement>('.grid-cell');
 
+  function applyFilter(category: string | null) {
+    const filter = Array.from(chips).some((chip) => chip.dataset.filter === category) ? category : 'all';
+    chips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip.dataset.filter === filter)));
+    cells.forEach((cell) => cell.classList.toggle('is-hidden', filter !== 'all' && cell.dataset.category !== filter));
+  }
+  function restoreFilter() {
+    applyFilter(new URL(location.href).searchParams.get('category'));
+  }
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
-      chips.forEach((button) => button.setAttribute('aria-pressed', String(button === chip)));
-      const filter = chip.dataset.filter;
-      cells.forEach((cell) => {
-        const show = filter === 'all' || cell.dataset.category === filter;
-        if (show) {
-          cell.classList.remove('is-hidden', 'is-filtering-out');
-        } else if (!cell.classList.contains('is-hidden')) {
-          cell.classList.add('is-filtering-out');
-          const hide = () => {
-            if (cell.classList.contains('is-filtering-out')) cell.classList.add('is-hidden');
-          };
-          // transitionend is the common path, but a safety timeout covers
-          // any case where it doesn't fire (so a filtered card can never
-          // get stuck invisible while still holding its place in the grid).
-          cell.addEventListener('transitionend', hide, { once: true });
-          setTimeout(hide, 500);
-        }
-      });
+      const url = new URL(location.href);
+      const filter = chip.dataset.filter!;
+      if (filter === 'all') url.searchParams.delete('category');
+      else url.searchParams.set('category', filter);
+      history.replaceState(history.state, '', url);
+      applyFilter(filter);
     });
   });
+  restoreFilter();
+  window.addEventListener('popstate', restoreFilter);
+  document.getElementById('filter-row')!.hidden = false;
 </script>

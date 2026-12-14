@@ -11,7 +11,14 @@ import { mathMacros } from './src/lib/math-macros.mjs';
 export default defineConfig({
   site: 'https://kronosdp.github.io',
   integrations: [
-    sitemap(),
+    sitemap({
+      // Teaching URLs keep their Jekyll date prefix, which is the publish
+      // date: expose it as <lastmod> so crawlers can tell new notes from old.
+      serialize(item) {
+        const date = item.url.match(/\/teaching\/(\d{4}-\d{2}-\d{2})-/)?.[1];
+        return date ? { ...item, lastmod: new Date(`${date}T00:00:00+07:00`).toISOString() } : item;
+      },
+    }),
     {
       name: 'legacy-sitemap',
       hooks: {

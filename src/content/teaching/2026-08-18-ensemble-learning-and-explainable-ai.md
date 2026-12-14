@@ -36,9 +36,9 @@ Topik ini membedah dua pilar fundamental dalam ekosistem *machine learning* mode
 <div class="notice--primary" style="padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0; background: rgba(59, 130, 246, 0.07); border-left: 4px solid #3b82f6;">
   <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
     <div>
-      <h3 style="margin: 0 0 0.4rem 0; color: var(--color-accent); display: flex; align-items: center; gap: 8px;">
+      <h2 style="margin: 0 0 0.4rem 0; color: var(--color-accent); display: flex; align-items: center; gap: 8px;">
         <span>📑</span> Presentasi Resmi: Ensemble Learning & Explainable AI
-      </h3>
+      </h2>
       <p style="margin: 0; font-size: 0.95rem; line-height: 1.5; color: inherit;">
         Berkas lengkap 60 halaman <em>slide deck</em> perkuliahan COMPFEST 18 Academy (format PDF resolusi tinggi) memuat pembuktian matematis, studi kasus industri kredit perbankan, komparasi algoritma, serta studi implementasi XAI.
       </p>

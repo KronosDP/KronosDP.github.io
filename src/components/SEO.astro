@@ -1,77 +1,239 @@
 ---
 import { gemastikFinalistYears } from '../lib/awards';
+
+export type SchemaPageType = 'ProfilePage' | 'WebPage' | 'CollectionPage' | 'ContactPage' | 'Article';
+
 interface Props {
   title: string;
   description?: string;
   path?: string;
+  lang?: 'en' | 'id';
+  /** Page-specific share image (site-relative path). Falls back to the profile photo. */
+  image?: string;
+  imageAlt?: string;
+  /** Article pages get og:type=article and an Article node in the JSON-LD graph. */
+  pageType?: SchemaPageType;
+  publishedTime?: Date;
+  /** Keep the page out of search results (404 and similar). */
+  noindex?: boolean;
 }
 
-const siteDescription = 'Darrel Danadyaksa Poli: Software Engineer, AI Engineer, & AI Researcher.';
+const personName = 'Darrel Danadyaksa Poli';
+const siteDescription = 'Darrel Danadyaksa Poli, AI engineer in Jakarta. Sequence model research at NVIDIA, speech systems at Meeting.ai and time-series forecasting at PT Omni Solutions Indonesia.';
 const {
   title,
-  description = siteDescription,
+  description: rawDescription = siteDescription,
   path = Astro.url.pathname === '/404/' ? '/404.html' : Astro.url.pathname,
+  lang = 'en',
+  image,
+  imageAlt,
+  pageType = path === '/' ? 'ProfilePage' : 'WebPage',
+  publishedTime,
+  noindex = false,
 } = Astro.props;
+
+// Frontmatter block scalars can carry trailing newlines; collapse all
+// whitespace so snippets read cleanly in search results.
+const description = rawDescription.replace(/\s+/g, ' ').trim();
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://kronosdp.github.io';
 const canonical = new URL(path, siteUrl).toString();
-const pageTitle = path === '/' ? title : `${title} - Darrel Danadyaksa Poli`;
+const pageTitle = path === '/' ? title : `${title} - ${personName}`;
+const isArticle = pageType === 'Article';
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      '@id': `${siteUrl}/#website`,
-      url: siteUrl,
-      name: 'Darrel Danadyaksa Poli',
-      description: siteDescription,
-    },
-    {
-      '@type': 'Person',
-      '@id': `${siteUrl}/#person`,
-      name: 'Darrel Danadyaksa Poli',
-      url: siteUrl,
-      email: 'mailto:darrel.danadyaksa19@gmail.com',
-      jobTitle: 'Software Engineer & AI Researcher',
-      alumniOf: {
-        '@type': 'CollegeOrUniversity',
-        name: 'University of Indonesia',
-      },
-      knowsAbout: [
-        'Artificial Intelligence',
-        'Machine Learning',
-        'Software Engineering',
-        'Backend Architecture',
-        'Speech Recognition',
-      ],
-      award: [
-        'Satria Data 2025 multimodal emotion & journaling system: 0.70 micro-F1 (text ablation)',
-        `Gemastik national Top 10 finalist, ${gemastikFinalistYears}`,
-        "Garuda Hacks 4.0 Honorable Mention, Tak Sendiri",
-      ],
-      sameAs: [
-        'https://github.com/KronosDP',
-        'https://www.linkedin.com/in/darrel-danadyaksa-poli/',
-        'https://www.instagram.com/kronos_darrel',
-      ],
-    },
-  ],
+// Share previews: LinkedIn, WhatsApp and several chat apps cannot render
+// WebP or SVG, so only raster formats they all accept are used as og:image.
+const profileImage = new URL('/images/profile.png', siteUrl).toString();
+const shareableImage = image && /\.(png|jpe?g|gif)$/i.test(image) ? image : undefined;
+const ogImage = shareableImage
+  ? new URL(shareableImage.startsWith('/') ? shareableImage : `/images/${shareableImage}`, siteUrl).toString()
+  : profileImage;
+const ogImageAlt = shareableImage ? (imageAlt ?? title) : personName;
+
+const sameAs = [
+  'https://github.com/KronosDP',
+  'https://www.linkedin.com/in/darrel-danadyaksa-poli/',
+  'https://www.instagram.com/kronos_darrel',
+];
+
+const sectionLabels: Record<string, string> = {
+  projects: 'Projects',
+  teaching: 'Teaching',
+  talks: 'Talks',
+  cv: 'CV',
+  contact: 'Contact',
+  kalkulus: 'Kalkulus',
 };
+
+// Home > Section > Page, derived from the URL so every page gets a trail
+// without each route having to declare one.
+const segments = path.split('/').filter(Boolean);
+const breadcrumbItems =
+  path === '/' || noindex
+    ? []
+    : [
+        { name: 'Home', item: `${siteUrl}/` },
+        ...segments.map((segment, index) => {
+          const isLast = index === segments.length - 1;
+          return {
+            name: isLast ? title : (sectionLabels[segment] ?? segment),
+            item: isLast ? canonical : `${siteUrl}/${segments.slice(0, index + 1).join('/')}/`,
+          };
+        }),
+      ];
+
+const personRef = { '@id': `${siteUrl}/#person` };
+const pageId = `${canonical}#webpage`;
+const inLanguage = lang === 'id' ? 'id-ID' : 'en-US';
+
+const pageNode: Record<string, unknown> = {
+  '@type': isArticle ? 'WebPage' : pageType,
+  '@id': pageId,
+  url: canonical,
+  name: pageTitle,
+  description,
+  inLanguage,
+  isPartOf: { '@id': `${siteUrl}/#website` },
+  primaryImageOfPage: { '@type': 'ImageObject', url: ogImage },
+  ...(pageType === 'ProfilePage' ? { mainEntity: personRef, about: personRef } : { author: personRef }),
+  ...(breadcrumbItems.length > 0 ? { breadcrumb: { '@id': `${canonical}#breadcrumb` } } : {}),
+};
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'WebSite',
+    '@id': `${siteUrl}/#website`,
+    url: siteUrl,
+    name: personName,
+    alternateName: ['Darrel Poli', 'KronosDP'],
+    description: siteDescription,
+    inLanguage: 'en-US',
+    publisher: personRef,
+  },
+  {
+    '@type': 'Person',
+    '@id': `${siteUrl}/#person`,
+    name: personName,
+    alternateName: ['Darrel Poli', 'Darrel Danadyaksa', 'KronosDP'],
+    url: siteUrl,
+    image: {
+      '@type': 'ImageObject',
+      url: profileImage,
+      width: 600,
+      height: 600,
+      caption: personName,
+    },
+    description: siteDescription,
+    email: 'mailto:darrel.danadyaksa19@gmail.com',
+    jobTitle: 'AI Engineer',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Jakarta',
+      addressCountry: 'ID',
+    },
+    nationality: { '@type': 'Country', name: 'Indonesia' },
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: 'University of Indonesia',
+      alternateName: 'Universitas Indonesia',
+      url: 'https://www.ui.ac.id/',
+      sameAs: 'https://en.wikipedia.org/wiki/University_of_Indonesia',
+    },
+    knowsAbout: [
+      'Artificial Intelligence',
+      'Machine Learning',
+      'Deep Learning',
+      'Natural Language Processing',
+      'Speech Recognition',
+      'Sequence Models',
+      'RWKV',
+      'Time-Series Forecasting',
+      'Computer Vision',
+      'CUDA',
+      'PyTorch',
+      'Software Engineering',
+      'Backend Architecture',
+    ],
+    award: [
+      'Satria Data 2025 multimodal emotion & journaling system: 0.70 micro-F1 (text ablation)',
+      `Gemastik national Top 10 finalist, ${gemastikFinalistYears}`,
+      "Garuda Hacks 4.0 Honorable Mention, Tak Sendiri",
+    ],
+    sameAs,
+  },
+  pageNode,
+];
+
+if (isArticle) {
+  graph.push({
+    '@type': 'Article',
+    '@id': `${canonical}#article`,
+    headline: title,
+    description,
+    url: canonical,
+    inLanguage,
+    image: ogImage,
+    author: personRef,
+    publisher: personRef,
+    mainEntityOfPage: { '@id': pageId },
+    isPartOf: { '@id': `${siteUrl}/#website` },
+    ...(publishedTime ? { datePublished: publishedTime.toISOString() } : {}),
+  });
+}
+
+if (breadcrumbItems.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${canonical}#breadcrumb`,
+    itemListElement: breadcrumbItems.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.item,
+    })),
+  });
+}
+
+const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
 ---
 
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonical} />
+<meta name="author" content={personName} />
+<meta
+  name="robots"
+  content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}
+/>
+{!noindex && <link rel="canonical" href={canonical} />}
+{sameAs.slice(0, 2).map((profile) => <link rel="me" href={profile} />)}
 
-<meta property="og:type" content="website" />
+<meta property="og:site_name" content={personName} />
+<meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
+<meta property="og:type" content={isArticle ? 'article' : pageType === 'ProfilePage' ? 'profile' : 'website'} />
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
-<meta property="og:image" content={new URL('/images/profile.webp', siteUrl).toString()} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:alt" content={ogImageAlt} />
+{
+  !shareableImage && (
+    <>
+      <meta property="og:image:type" content="image/png" />
+      <meta property="og:image:width" content="600" />
+      <meta property="og:image:height" content="600" />
+    </>
+  )
+}
+{
+  pageType === 'ProfilePage' && <meta property="profile:username" content="KronosDP" />
+}
+{isArticle && <meta property="article:author" content={siteUrl} />}
+{isArticle && publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
 
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content={shareableImage ? 'summary_large_image' : 'summary'} />
 <meta name="twitter:title" content={pageTitle} />
 <meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={ogImageAlt} />
 
 <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
