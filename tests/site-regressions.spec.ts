@@ -311,3 +311,17 @@ test('the CV, homepage, and structured data give the same Gemastik years', async
   expect(employers).not.toContain('NVIDIA');
   expect(employers).not.toContain('Meeting.ai');
 });
+
+test('recorded lessons load as thumbnails and play in place', async ({ page }) => {
+  await page.goto('/teaching/');
+  await page.locator('a.videos-teaser').click();
+  await expect(page).toHaveURL(/\/teaching\/videos\/$/);
+  const triggers = page.locator('a.video-embed__trigger');
+  await expect(triggers).toHaveCount(22);
+  await expect(page.locator('.video-embed iframe')).toHaveCount(0);
+  const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').nth(1).textContent() ?? '{}');
+  expect(ld.itemListElement).toHaveLength(22);
+  await triggers.first().click();
+  await expect(page.locator('.video-embed iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/JFPG3ISFv9M\?autoplay=1/);
+  await expect(triggers).toHaveCount(21);
+});
