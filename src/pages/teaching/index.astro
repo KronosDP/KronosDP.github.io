@@ -2,6 +2,7 @@
 import { imageSize } from '../../lib/image-size';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { allVideos, thumbnail } from '../../lib/teaching-videos';
 
 const entries = (await getCollection('teaching')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
@@ -12,6 +13,11 @@ const courses = [
   { name: 'Calculus 1', years: '2023-2026' },
   { name: 'Calculus 2', years: '2024' },
 ];
+
+const videos = allVideos();
+const videoHours = Math.round(videos.reduce((sum, v) => sum + v.seconds, 0) / 3600);
+// One preview per era: UI Calculus 1 (2024), an explainer (2022), high school (2021).
+const previewIds = ['zZfym5IzW3w', 'VeBpUWI5ZEQ', '28MHjhB_gAo'];
 ---
 
 <BaseLayout title="Teaching" pageType="CollectionPage" description="Teaching assistant material at the Faculty of Computer Science, University of Indonesia.">
@@ -45,6 +51,20 @@ const courses = [
       </div>
       <img src="/images/teaching/kalkulus-portal.png" {...imageSize('/images/teaching/kalkulus-portal.png')} alt="Kalkulus 1 Practice Portal: problem viewer with LaTeX math rendering" class="featured-tool__figure featured-tool__screenshot" loading="lazy" />
     </div>
+  </section>
+
+  <section class="container">
+    <a href="/teaching/videos/" class="card videos-teaser" data-reveal>
+      <div>
+        <span class="eyebrow" style="margin-bottom: 10px;">recorded lessons · {videos.length} videos</span>
+        <h2 class="videos-teaser__title">Watch me teach</h2>
+        <p class="videos-teaser__desc">About {videoHours} hours of recorded lessons: Calculus 1 tutorials at UI, tutoring sessions, and high-school maths and physics from 2020-2021, each with a short summary.</p>
+        <span class="videos-teaser__cta">Browse the videos →</span>
+      </div>
+      <div class="videos-teaser__thumbs" aria-hidden="true">
+        {previewIds.map((id) => <img src={thumbnail(id)} alt="" width="480" height="360" loading="lazy" decoding="async" />)}
+      </div>
+    </a>
   </section>
 
   <section class="container section">
@@ -154,6 +174,53 @@ const courses = [
     border: 1px solid var(--color-border);
   }
 
+.videos-teaser {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 28px;
+    align-items: center;
+    padding: 24px 28px;
+    margin-bottom: 40px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .videos-teaser:hover {
+    color: inherit;
+  }
+  .videos-teaser__title {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .videos-teaser__desc {
+    max-width: 60ch;
+    margin: 0 0 16px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+  .videos-teaser__cta {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .videos-teaser__thumbs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .videos-teaser__thumbs img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-figure);
+    border: 1px solid var(--color-border);
+    display: block;
+  }
+
   .section {
     padding-bottom: 48px;
   }
@@ -233,7 +300,8 @@ const courses = [
     .course-strip {
       grid-template-columns: repeat(3, 1fr);
     }
-    .featured-tool {
+    .featured-tool,
+    .videos-teaser {
       grid-template-columns: 1fr;
     }
   }

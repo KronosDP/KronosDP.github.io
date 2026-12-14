@@ -1,0 +1,294 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import { videoGroups, allVideos, formatDuration, formatDate, isoDuration, thumbnail } from '../../lib/teaching-videos';
+
+const videos = allVideos();
+const totalHours = Math.round(videos.reduce((sum, v) => sum + v.seconds, 0) / 3600);
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://kronosdp.github.io';
+const pageUrl = new URL('/teaching/videos/', siteUrl).toString();
+
+// Each video as a schema.org VideoObject, so search engines can list them.
+const videoLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  '@id': `${pageUrl}#videos`,
+  name: 'Recorded lessons by Darrel Danadyaksa Poli',
+  numberOfItems: videos.length,
+  itemListElement: videoGroups
+    .flatMap((g) => [
+      ...(g.videos ?? []).map((v) => ({ v, description: v.summary ?? g.intro })),
+      ...(g.series ?? []).flatMap((s) => s.videos.map((v) => ({ v, description: s.summary }))),
+    ])
+    .map(({ v, description }, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'VideoObject',
+        name: v.title,
+        description,
+        thumbnailUrl: thumbnail(v.id),
+        uploadDate: v.uploaded,
+        duration: isoDuration(v.seconds),
+        embedUrl: `https://www.youtube-nocookie.com/embed/${v.id}`,
+        url: `https://www.youtube.com/watch?v=${v.id}`,
+        inLanguage: 'id-ID',
+        creator: { '@id': `${siteUrl}/#person` },
+        isPartOf: { '@id': `${pageUrl}#webpage` },
+      },
+    })),
+};
+---
+
+<BaseLayout
+  title="Recorded lessons"
+  pageType="CollectionPage"
+  description={`${videos.length} recorded lessons by Darrel Danadyaksa Poli: Calculus 1 tutorials at Universitas Indonesia, tutoring sessions, and high-school maths and physics, with a short summary of each.`}
+>
+  <section class="container page-header" data-reveal>
+    <a href="/teaching/" class="back-link">← teaching</a>
+    <span class="eyebrow">// teaching · videos</span>
+    <h1 class="page-header__title">Recorded lessons</h1>
+    <p class="page-header__lede">
+      {videos.length} recordings, about {totalHours} hours in all, from pandemic-era high-school physics in 2020 to Calculus 1
+      tutorials at Universitas Indonesia in 2024. The lessons are spoken in Bahasa Indonesia; the summaries are in English.
+    </p>
+    <nav class="jump" aria-label="Video groups">
+      {
+        videoGroups.map((g) => (
+          <a href={`#${g.id}`} class="jump__link">
+            {g.title} <span class="jump__years">{g.years}</span>
+          </a>
+        ))
+      }
+    </nav>
+  </section>
+
+  {
+    videoGroups.map((group) => (
+      <section class="container group" id={group.id} aria-labelledby={`${group.id}-title`}>
+        <div class="group__head" data-reveal>
+          <h2 class="group__title" id={`${group.id}-title`}>{group.title}</h2>
+          <span class="group__years">{group.years}</span>
+        </div>
+        <p class="group__intro" data-reveal>{group.intro}</p>
+
+        {group.series?.map((series) => (
+          <div class="card series" data-reveal>
+            <h3 class="series__title" lang="id">{series.title}</h3>
+            <p class="series__summary">{series.summary}</p>
+            <ol class="series__grid">
+              {series.videos.map((v) => (
+                <li>
+                  <VideoEmbed id={v.id} title={v.title} duration={formatDuration(v.seconds)} />
+                  <p class="series__meta">
+                    <span class="series__part">{v.part}</span> · <time datetime={v.recorded}>{formatDate(v.recorded)}</time>
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+
+        {group.videos && (
+          <div class="video-grid">
+            {group.videos.map((v) => (
+              <article class="card video-card" data-reveal>
+                <VideoEmbed id={v.id} title={v.title} duration={formatDuration(v.seconds)} />
+                <div class="video-card__body">
+                  <p class="video-card__meta">
+                    <time datetime={v.recorded}>{formatDate(v.recorded)}</time> · {formatDuration(v.seconds)}
+                  </p>
+                  <h3 class="video-card__title" lang="id">{v.title}</h3>
+                  {v.summary && <p class="video-card__summary">{v.summary}</p>}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    ))
+  }
+
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(videoLd)} />
+</BaseLayout>
+
+<style>
+  .page-header {
+    padding-top: 48px;
+    padding-bottom: 24px;
+  }
+  .back-link {
+    display: inline-block;
+    margin-bottom: 18px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-decoration: none;
+  }
+  .page-header__title {
+    font-family: var(--font-mono);
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 16px;
+  }
+  .page-header__lede {
+    max-width: 72ch;
+    margin: 0 0 24px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .jump__link {
+    padding: 7px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--duration-base) var(--ease-out);
+  }
+  .jump__link:hover {
+    border-color: var(--color-border-emphasis);
+    color: var(--color-text);
+  }
+  .jump__years {
+    color: var(--color-muted);
+    margin-left: 4px;
+  }
+
+  .group {
+    padding-top: 40px;
+    padding-bottom: 16px;
+    scroll-margin-top: calc(var(--masthead-min-height) + 16px);
+  }
+  .group__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .group__title {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .group__years {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  .group__intro {
+    max-width: 72ch;
+    margin: 14px 0 22px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--card-gap);
+    margin-bottom: var(--card-gap);
+  }
+  .video-card {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .video-card :global(.video-embed) {
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+  }
+  .video-card__body {
+    padding: 16px 18px 20px;
+  }
+  .video-card__meta,
+  .series__meta {
+    margin: 0 0 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+  .video-card__title {
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .video-card__summary,
+  .series__summary {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+
+  .series {
+    padding: 22px;
+    margin-bottom: var(--card-gap);
+  }
+  .series__title {
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .series__summary {
+    max-width: 72ch;
+    margin-bottom: 18px;
+  }
+  .series__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .series__grid :global(.video-embed__play) {
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+  }
+  .series__meta {
+    margin: 8px 0 0;
+  }
+  .series__part {
+    color: var(--color-text);
+  }
+
+  @media (max-width: 900px) {
+    .series__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .page-header__title {
+      font-size: 28px;
+    }
+    .video-grid {
+      grid-template-columns: 1fr;
+    }
+    .series {
+      padding: 16px;
+    }
+  }
+</style>

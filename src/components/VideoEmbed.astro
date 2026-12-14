@@ -1,0 +1,128 @@
+---
+// Click-to-play YouTube embed. The page ships only a thumbnail link: the
+// player iframe (youtube-nocookie) is created when the visitor presses play,
+// so a page with 22 videos loads 22 images, not 22 players. Without
+// JavaScript the link simply opens the video on YouTube.
+import { thumbnail } from '../lib/teaching-videos';
+
+interface Props {
+  id: string;
+  title: string;
+  duration: string;
+}
+
+const { id, title, duration } = Astro.props;
+---
+
+<div class="video-embed">
+  <a
+    class="video-embed__trigger"
+    href={`https://www.youtube.com/watch?v=${id}`}
+    data-video-id={id}
+    data-video-title={title}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={`Play video: ${title} (${duration})`}
+  >
+    <img src={thumbnail(id)} alt="" width="480" height="360" loading="lazy" decoding="async" />
+    <span class="video-embed__play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+    </span>
+    <span class="video-embed__duration">{duration}</span>
+  </a>
+</div>
+
+<script>
+  function play(trigger: HTMLAnchorElement) {
+    const id = trigger.dataset.videoId;
+    if (!id) return;
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+    iframe.title = trigger.dataset.videoTitle ?? 'YouTube video';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    trigger.replaceWith(iframe);
+    iframe.focus();
+  }
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const trigger = (event.target as Element | null)?.closest<HTMLAnchorElement>('a.video-embed__trigger');
+    if (!trigger) return;
+    event.preventDefault();
+    play(trigger);
+  });
+</script>
+
+<style>
+  .video-embed {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-figure);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+    background: var(--color-page);
+  }
+  .video-embed__trigger,
+  .video-embed :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+  .video-embed__trigger img {
+    width: 100%;
+    height: 100%;
+    /* hqdefault is 4:3 with letterbox bars; cover crops them away. */
+    object-fit: cover;
+    display: block;
+    transition:
+      transform var(--duration-slow) var(--ease-out),
+      filter var(--duration-base) var(--ease-out);
+    filter: brightness(0.82);
+  }
+  .video-embed__trigger:hover img,
+  .video-embed__trigger:focus-visible img {
+    transform: scale(1.03);
+    filter: brightness(1);
+  }
+  .video-embed__trigger:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+  .video-embed__play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 54px;
+    height: 54px;
+    margin: -27px 0 0 -27px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    padding-left: 3px;
+    color: var(--color-page);
+    background: var(--color-accent);
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+    transition: background-color var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  }
+  .video-embed__trigger:hover .video-embed__play,
+  .video-embed__trigger:focus-visible .video-embed__play {
+    background: var(--color-accent-hover);
+    transform: scale(1.08);
+  }
+  .video-embed__duration {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 2px 6px;
+    border-radius: var(--radius-pill);
+    background: rgb(6 8 15 / 0.85);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+</style>
