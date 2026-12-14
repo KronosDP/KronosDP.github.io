@@ -3,15 +3,15 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 ---
 
-<BaseLayout lang="id" title="Portal Latihan Kalkulus 1" description="Kumpulan soal dan pembahasan interaktif CSGE601012, Semester Pendek 2026.">
+<BaseLayout lang="id" title="Portal Latihan Kalkulus 1" pageType="CollectionPage" description="Kumpulan soal dan pembahasan interaktif CSGE601012, Semester Pendek 2026.">
   <div class="kalkulus" id="kalkulus-app">
-    <button id="kalkulus-menu-toggle" class="kalkulus-menu-toggle" data-needs-data type="button" aria-label="Buka daftar pekerjaan rumah" aria-haspopup="dialog" aria-controls="kalkulus-drawer" aria-expanded="false">
-      <Icon name="menu" size={20} />
+    <button id="kalkulus-menu-toggle" class="kalkulus-menu-toggle" data-needs-data type="button" aria-label="Daftar PR · Buka daftar pekerjaan rumah" aria-haspopup="dialog" aria-controls="kalkulus-drawer" aria-expanded="false">
+      <Icon name="menu" size={20} /> Daftar PR
     </button>
 
     <aside id="kalkulus-sidebar" class="kalkulus-sidebar">
       <div class="kalkulus-sidebar__header">
-        <a href="/teaching/" class="kalkulus-back-link">← Kembali ke Teaching Hub</a>
+        <a href="/teaching/" tabindex="0" class="kalkulus-back-link">← Kembali ke Teaching Hub</a>
         <span class="pill">CSGE601012</span>
         <p class="kalkulus-brand-title">Kalkulus 1</p>
         <p class="kalkulus-brand-subtitle">SP 2026 Homework Portal</p>
@@ -34,18 +34,19 @@ import Icon from '../../components/Icon.astro';
           <p id="kalkulus-active-subtitle" class="kalkulus-active-subtitle" role="status">Soal dan pembahasan juga tersedia dalam format PDF.</p>
         </div>
         <div class="kalkulus-header__actions" data-needs-data>
-          <a id="kalkulus-download-problem" class="btn btn--ghost" target="_blank"><Icon name="file-pdf" size={13} />Soal PDF</a>
-          <a id="kalkulus-download-solution" class="btn btn--ghost" target="_blank"><Icon name="file-pdf" size={13} />Solusi PDF</a>
+          <a id="kalkulus-download-problem" tabindex="0" class="btn btn--ghost" target="_blank"><Icon name="file-pdf" size={13} />Soal PDF</a>
+          <a id="kalkulus-download-solution" tabindex="0" class="btn btn--ghost" target="_blank"><Icon name="file-pdf" size={13} />Solusi PDF</a>
         </div>
       </header>
 
+      <p id="kalkulus-notice" hidden role="status">Tautan latihan tidak ditemukan. Pilih PR atau soal lain dari daftar.</p>
       <section class="kalkulus-controls" data-needs-data>
         <div class="kalkulus-mode-switch" role="group" aria-label="Mode latihan">
           <button id="kalkulus-mode-inline" class="pill filter-chip" aria-pressed="true" data-mode="inline">Satu Halaman (Reveal)</button>
           <button id="kalkulus-mode-separate" class="pill filter-chip" aria-pressed="false" data-mode="separate">Halaman Terpisah</button>
         </div>
         <div class="kalkulus-search">
-          <Icon name="external" size={14} class="kalkulus-search__icon" />
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="kalkulus-search__icon"><circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" /></svg>
           <input type="text" id="kalkulus-search-input" placeholder="Cari topik atau soal..." aria-label="Cari soal" />
           <button id="kalkulus-clear-search" class="kalkulus-clear-search" style="display: none;" aria-label="Hapus pencarian">×</button>
         </div>
@@ -273,21 +274,23 @@ import Icon from '../../components/Icon.astro';
 
   @media (max-width: 900px) {
     .kalkulus {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
     }
     .kalkulus-menu-toggle {
       display: flex;
       align-items: center;
       justify-content: center;
-      position: fixed;
-      top: 82px;
-      left: 16px;
-      z-index: 30;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
+      position: sticky;
+      top: calc(var(--masthead-min-height) + 1px);
+      z-index: 20;
+      height: 44px;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 600;
       background: var(--color-surface);
-      border: 1px solid var(--color-border);
+      border: 0;
+      border-bottom: 1px solid var(--color-border);
       color: var(--color-text);
     }
     .kalkulus > .kalkulus-sidebar {
@@ -344,6 +347,7 @@ import Icon from '../../components/Icon.astro';
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: 12px;
     margin-bottom: 14px;
   }
   .topic-title {
@@ -353,6 +357,7 @@ import Icon from '../../components/Icon.astro';
     margin: 0;
   }
   .topic-points {
+    white-space: nowrap;
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--color-muted);
@@ -440,7 +445,19 @@ import Icon from '../../components/Icon.astro';
       box-shadow: 0 0 0 0 transparent;
     }
   }
+  .kalkulus :is(.problem-card, .solution-card, button, input, .card-body) {
+    scroll-margin-top: calc(var(--masthead-min-height) + 1rem);
+  }
+  @media (max-width: 900px) {
+    .kalkulus-main :is(.problem-card, .solution-card, button, input, a, .card-body) {
+      scroll-margin-top: calc(var(--masthead-min-height) + 44px + 1rem);
+    }
+  }
+  .card-body.has-subparts > ol.math-list {
+    list-style-type: lower-alpha;
+  }
   .empty-state {
+    overflow-wrap: anywhere;
     text-align: center;
     padding: 48px 0;
     color: var(--color-muted);

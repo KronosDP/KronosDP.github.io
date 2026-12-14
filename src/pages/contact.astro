@@ -6,7 +6,7 @@ import Icon from '../components/Icon.astro';
 const research = (await getCollection('research'))[0];
 ---
 
-<BaseLayout title="Contact" description="Get in touch about AI research, ML engineering or data science roles.">
+<BaseLayout title="Contact" pageType="ContactPage" description="Get in touch about AI research, ML engineering or data science roles.">
   <section class="container contact">
     <div class="dot-grid" style="right: 60px; top: 30px;"></div>
     <div class="contact__main" data-reveal>
@@ -15,14 +15,16 @@ const research = (await getCollection('research'))[0];
       <p class="contact__lede">I reply to everything within a day. If it helps, say which of these it is: a role, a research collaboration, or a question about something on this site.</p>
 
       <div class="contact-methods">
-        <button class="card card--emphasis contact-method" id="copy-email-btn" data-email="darrel.danadyaksa19@gmail.com" type="button">
+        <div class="card card--emphasis contact-method contact-email">
           <span class="contact-method__icon"><Icon name="mail" size={16} /></span>
-          <span class="contact-method__text">
-            <span class="contact-method__title">darrel.danadyaksa19@gmail.com</span>
-            <span class="contact-method__sub">Best for roles and anything with detail attached</span>
-          </span>
-          <span class="contact-method__action" id="copy-email-label">copy</span>
-        </button>
+          <div class="contact-method__text">
+            <a href="mailto:darrel.danadyaksa19@gmail.com" id="contact-email" class="contact-method__title" data-analytics="contact_click">darrel.danadyaksa19@gmail.com</a>
+            <span class="contact-method__sub" id="email-help" role="status">Best for roles and anything with detail attached</span>
+          </div>
+          <button type="button" hidden id="copy-email-btn" class="contact-method__action" aria-label="Copy email address">
+            <span id="copy-email-label" aria-live="polite">copy</span>
+          </button>
+        </div>
 
         <a href="https://www.linkedin.com/in/darrel-danadyaksa-poli/" target="_blank" rel="noopener noreferrer" class="card contact-method" data-analytics="linkedin_click">
           <span class="contact-method__icon"><Icon name="linkedin" size={16} /></span>
@@ -62,7 +64,7 @@ const research = (await getCollection('research'))[0];
         <p class="eyebrow">// before you write</p>
         <p class="contact-before__desc">The two-page CV covers dates, stacks and scope. The NVIDIA write-up covers how I think about a problem.</p>
         <div class="contact-before__links">
-          <a href="/cv/resume-ai.pdf">CV (PDF, 2 pages) →</a>
+          <a href="/cv/resume-ai.pdf" data-analytics="download_pdf">CV (PDF, 2 pages) →</a>
           <a href={`/projects/${research.data.slug}/`}>NVIDIA research write-up →</a>
         </div>
       </div>
@@ -117,6 +119,14 @@ const research = (await getCollection('research'))[0];
     text-align: left;
     cursor: pointer;
     font: inherit;
+  }
+  .contact-email { cursor: auto; }
+  #copy-email-btn {
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    padding: 9px;
+    cursor: pointer;
   }
   .contact-method__icon {
     width: 44px;
@@ -236,13 +246,18 @@ const research = (await getCollection('research'))[0];
 <script>
   const btn = document.getElementById('copy-email-btn');
   const label = document.getElementById('copy-email-label');
+  const address = document.getElementById('contact-email')!;
+  const help = document.getElementById('email-help')!;
+  const defaultHelp = help.textContent;
+  if (btn) btn.hidden = false;
   const original = label?.textContent ?? 'copy';
   let resetFeedback: ReturnType<typeof setTimeout>;
   btn?.addEventListener('click', async () => {
-    const email = btn.getAttribute('data-email');
+    const email = address.textContent;
     if (!email || !label) return;
     try {
       await navigator.clipboard.writeText(email);
+      help.textContent = defaultHelp;
       clearTimeout(resetFeedback);
       label.textContent = 'copied!';
       label.classList.remove('pop-feedback');
@@ -252,7 +267,10 @@ const research = (await getCollection('research'))[0];
         label.textContent = original;
       }, 1800);
     } catch {
-      window.location.href = `mailto:${email}`;
+      clearTimeout(resetFeedback);
+      label.textContent = original;
+      window.getSelection()?.selectAllChildren(address);
+      help.textContent = 'Clipboard unavailable. Copy the selected address manually.';
     }
     // @ts-ignore
     window.gtag?.('event', 'contact_click');

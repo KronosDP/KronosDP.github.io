@@ -12,14 +12,20 @@ import SEO from '../components/SEO.astro';
 import Masthead from '../components/Masthead.astro';
 import Footer from '../components/Footer.astro';
 import Lightbox from '../components/Lightbox.astro';
+import type { SchemaPageType } from '../components/SEO.astro';
 
 interface Props {
   title: string;
   description?: string;
   lang?: 'en' | 'id';
+  image?: string;
+  imageAlt?: string;
+  pageType?: SchemaPageType;
+  publishedTime?: Date;
+  noindex?: boolean;
 }
 
-const { title, description, lang = 'en' } = Astro.props;
+const { title, description, lang = 'en', image, imageAlt, pageType, publishedTime, noindex } = Astro.props;
 
 const GA_ID = 'G-QTL7K64TDM';
 // Microsoft Clarity: session replay + heatmaps, to see *how* people read these
@@ -33,7 +39,16 @@ const CLARITY_ID = 'yirupml2ix';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <SEO title={title} description={description} />
+    <SEO
+      title={title}
+      description={description}
+      lang={lang}
+      image={image}
+      imageAlt={imageAlt}
+      pageType={pageType}
+      publishedTime={publishedTime}
+      noindex={noindex}
+    />
 
     <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-180x180.png" />
     <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
@@ -47,11 +62,11 @@ const CLARITY_ID = 'yirupml2ix';
     <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
     <script is:inline define:vars={{ GA_ID }}>
       window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag('js', new Date());
-      gtag('config', GA_ID);
+      window.gtag = function () {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag('js', new Date());
+      window.gtag('config', GA_ID);
     </script>
 
     <script is:inline define:vars={{ CLARITY_ID }}>
@@ -70,7 +85,7 @@ const CLARITY_ID = 'yirupml2ix';
     </script>
   </head>
   <body>
-    <a href="#main" class="skip-link" lang="en">Skip to content</a>
+    <a href="#main" class="skip-link" tabindex="0" lang="en">Skip to content</a>
     <slot name="intro" />
     <Masthead />
     <main id="main" tabindex="-1">

@@ -1,4 +1,5 @@
 ---
+import { imageSize } from '../../lib/image-size';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
@@ -50,7 +51,13 @@ const writeupData = kind === 'writeup' ? entry.data : null;
 
 {
   kind === 'research' && researchData && (
-    <BaseLayout title={researchData.title} description={researchData.summary}>
+    <BaseLayout
+      title={researchData.question}
+      description={researchData.summary}
+      image={researchData.image}
+      imageAlt={researchData.figureCaption}
+      pageType="Article"
+    >
       <div class="container case-study">
         <div class="case-study__main">
           <a href="/projects/" class="case-study__back">
@@ -64,7 +71,7 @@ const writeupData = kind === 'writeup' ? entry.data : null;
 
           {researchData.image ? (
             <figure class="case-study__figure case-study__figure--image" data-reveal style="--reveal-delay: 90ms;">
-              <img src={researchData.image} alt={researchData.figureCaption ?? researchData.title} />
+              <img src={researchData.image} {...imageSize(researchData.image)} alt={researchData.figureCaption ?? researchData.title} />
               {researchData.figureCaption && <figcaption>{researchData.figureCaption}</figcaption>}
             </figure>
           ) : (
@@ -186,6 +193,8 @@ const writeupData = kind === 'writeup' ? entry.data : null;
     <ArticleLayout
       title={writeupData.title}
       description={writeupData.description}
+      image={writeupData.image}
+      imageAlt={writeupData.figureCaption}
       eyebrow={`${writeupData.categoryLabel.toLowerCase()} · ${writeupData.org.toLowerCase()}`}
       meta={`${writeupData.year}${writeupData.result ? ` · ${writeupData.result}` : ''}`}
       backHref="/projects/"
@@ -199,7 +208,7 @@ const writeupData = kind === 'writeup' ? entry.data : null;
 
       {writeupData.image && (
         <figure class="writeup__figure">
-          <img src={writeupData.image} alt={writeupData.figureCaption ?? writeupData.title} />
+          <img src={writeupData.image} {...imageSize(writeupData.image)} alt={writeupData.figureCaption ?? writeupData.title} />
           {writeupData.figureCaption && <figcaption>{writeupData.figureCaption}</figcaption>}
         </figure>
       )}
@@ -343,6 +352,7 @@ const writeupData = kind === 'writeup' ? entry.data : null;
     color: var(--color-badge-text);
   }
   .results-callout {
+    scroll-margin-top: calc(var(--masthead-min-height) + 1rem);
     border: 1px dashed var(--color-border);
     border-radius: var(--radius-card);
     padding: 24px;

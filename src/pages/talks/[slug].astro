@@ -1,4 +1,5 @@
 ---
+import { imageSize } from '../../lib/image-size';
 import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import Icon from '../../components/Icon.astro';
@@ -17,13 +18,13 @@ const { data } = entry;
 const meta = [data.venue, data.year].filter(Boolean).join(' · ');
 ---
 
-<ArticleLayout title={data.title} description={data.description} eyebrow={data.eyebrow} meta={meta} backHref="/talks/" backLabel="all talks">
+<ArticleLayout title={data.title} description={data.description} image={data.image ?? data.gallery[0]?.src} imageAlt={data.gallery[0]?.caption} eyebrow={data.eyebrow} meta={meta} backHref="/talks/" backLabel="all talks">
   {
     data.gallery.length > 0 && (
       <div class="talk-gallery">
         {data.gallery.map((photo) => (
           <figure class="talk-gallery__item">
-            <img src={photo.src} alt={photo.caption ?? data.title} loading="lazy" />
+            <img src={photo.src} {...imageSize(photo.src)} alt={photo.caption ?? data.title} loading="lazy" />
             {photo.caption && <figcaption>{photo.caption}</figcaption>}
           </figure>
         ))}

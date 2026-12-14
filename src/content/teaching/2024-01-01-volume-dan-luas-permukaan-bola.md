@@ -20,11 +20,11 @@ tags:
 
 ## Motivasi
 
-Rumus volume dan luas Bola lingkaran adalah hal yang sudah kita pelajari sejak kelas 6 SD. Pertanyaannya adalah bagaimana rumus tersebut muncul?
+Bagaimana kita bisa menurunkan rumus volume dan luas permukaan bola yang kita pelajari di sekolah?
 
 ## Prasyarat
 
-Kalkulus, rumus volume fungsi yang diputer, luas permukaan fungsi yang diputar.
+Integral tentu, volume benda putar, dan luas permukaan benda putar.
 
 Perhatikan apa yang terjadi jika kita memutar fungsi $$y=\sqrt{r^2-x^2}$$ menurut sumbu x. Perhatikan bahwa kita mendapatkan sebuah bola bukan? Kita hanya tinggal memasukkannya ke rumus volume fungsi yang diputar.
 

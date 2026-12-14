@@ -9,18 +9,17 @@ duration: "6 months, remote"
 modelsCompared: ["RWKV-v4", "RWKV-v7", "Transformer", "LSTM", "GRU"]
 stack: ["PyTorch", "CUDA C++", "Python"]
 summary: >
-  Attention-free recurrent models like RWKV promise linear-time inference. The
-  open question is capacity: does the compressed recurrent state actually
-  retain what a Transformer's full attention window retains? I built a
-  controlled setting where the answer is checkable rather than vibes-based.
-figureCaption: "Fig. 1: per-language-class comparison across RWKV-v7, Transformer, LSTM and GRU."
+  I tested whether RWKV could recognise four regular languages, from parity
+  to combinations of rules. I compared it with Transformers, LSTMs and GRUs
+  on strings just one to three edits away from a valid example.
+figureCaption: "Fig. 1. Relative performance by language for RWKV-v7, Transformer, LSTM and GRU. Exact scores are undisclosed."
 image: /images/research/rwkv-l1-l4-comparison.png
 benchmarkIntro: >
   Four synthetic regular languages, chosen so each isolates a different
   failure mode rather than blending them:
 languages:
   - code: L1
-    description: "Parity counting, requiring an unbounded modular counter in state."
+    description: "Parity tracking. A single bit records even or odd parity for arbitrarily long inputs."
   - code: L2
     description: "Substring matching, requiring positional recall over long spans."
   - code: L3

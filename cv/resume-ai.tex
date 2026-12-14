@@ -1,170 +1,107 @@
-\documentclass[letterpaper,10pt]{article}
-
-\usepackage[utf8]{inputenc}
-\usepackage{geometry}
-\usepackage{titlesec}
-\usepackage{enumitem}
-\usepackage[hidelinks]{hyperref}
-\usepackage{tabularx}
-\usepackage{microtype}
-\usepackage{helvet}
+% Canonical source for both PDF filenames. See build.ps1 to refresh web assets.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.96]{helvet}
 \renewcommand{\familydefault}{\sfdefault}
-
-% Optimized margins for a clean, spacious 2-page versatile CV
-\geometry{
-  left=0.5in,
-  right=0.5in,
-  top=0.38in,
-  bottom=0.38in
-}
-
+\usepackage[margin=18mm,top=17mm,bottom=16mm]{geometry}
+\usepackage{microtype,enumitem,xcolor}
+\usepackage{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\definecolor{ink}{HTML}{152338}
+\definecolor{accent}{HTML}{006660}
+\definecolor{secondary}{HTML}{42566A}
+\definecolor{rulegray}{HTML}{A4C1C2}
+\hypersetup{pdftitle={Darrel Danadyaksa Poli - AI Engineer}, pdfauthor={Darrel Danadyaksa Poli},
+  pdfsubject={Machine learning engineering, sequence models and speech systems},
+  colorlinks=true,urlcolor=accent}
 \pagestyle{empty}
-\linespread{0.99} % Easy-to-read line spacing
-
-% Section Headers: Pure Black & White, Clean Horizontal Rule
-\titleformat{\section}{
-  \vspace{-6pt}\scshape\raggedright\Large\bfseries
-}{}{0em}{}[\hrule \vspace{2pt}]
-
-% Bullet list formatting with spacious item separation
-\setlist[itemize]{leftmargin=0.15in, labelsep=3pt, itemsep=1.0pt, topsep=1.0pt, parsep=0pt}
-
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.35em,label=\textcolor{accent}{\textbullet},labelsep=0.55em,
+  topsep=4pt,itemsep=4pt,parsep=0pt,partopsep=0pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\baselinestretch}{1.10}
+\newcommand{\sectionhead}[1]{\par\addvspace{13pt}{\color{accent}\bfseries\large #1}\par
+  \vspace{3pt}{\color{rulegray}\hrule height 0.65pt}\vspace{7pt}}
+\newcommand{\entry}[3]{\par\addvspace{9pt}{\bfseries\large #1}\hfill{\small\color{secondary}#3}\par
+  \vspace{1pt}{\bfseries #2}\par}
+\newcommand{\project}[3]{\par\addvspace{9pt}\textbf{#1}\hfill{\small\color{secondary}#2}\par
+  \vspace{2pt}#3\par}
+\newcommand{\site}[2]{\href{https://kronosdp.github.io/#1}{#2}}
+\newcommand{\sep}{\hspace{0.65em}\textcolor{accent}{\textbullet}\hspace{0.65em}}
 \begin{document}
+\color{ink}
+\raggedright
+{\fontsize{24}{27}\selectfont\bfseries Darrel Danadyaksa Poli}\par
+\vspace{4pt}
+{\large\bfseries\color{accent}AI Engineer}\sep Jakarta, Indonesia\sep
+\href{mailto:darrel.danadyaksa19@gmail.com}{darrel.danadyaksa19@gmail.com}\par
+\vspace{4pt}
+{\small\site{}{kronosdp.github.io}\sep\href{https://github.com/KronosDP}{github.com/KronosDP}\sep
+\href{https://www.linkedin.com/in/darrel-danadyaksa-poli/}{linkedin.com/in/darrel-danadyaksa-poli}}\par
+\vspace{10pt}
+I build time-series forecasting and speech systems, from evaluating models to keeping applications reliable when data is missing or connections drop.
+At \textbf{NVIDIA}, I compared five sequence architectures on regular languages and implemented recurrent state updates in CUDA C++ for PyTorch.
 
-%=================== PAGE 1 ===================
-
-%----------HEADER----------
-\begin{center}
-    {\Huge \bfseries DARREL DANADYAKSA POLI} \\[4pt]
-    \small \textbf{Software Engineer $|$ AI Engineer $|$ AI Researcher} \\[2pt]
-    Depok, Indonesia \quad $|$ \quad 
-    \href{mailto:darrel.danadyaksa19@gmail.com}{darrel.danadyaksa19@gmail.com} \quad $|$ \quad 
-    \href{https://www.linkedin.com/in/darrel-danadyaksa-poli/}{linkedin.com/in/darrel-danadyaksa-poli}
-\end{center}
-\vspace{-5pt}
-
-\begin{center}
-    \parbox{0.98\textwidth}{\small \centering
-    Final Year Computer Science student with strong expertise across Software Engineering, Backend Architecture, and Artificial Intelligence. Experienced in AI research at \textbf{NVIDIA}, production speech model distillation at Meeting.ai, building scalable web and mobile applications (Django, Go, Laravel, Flutter), and leading software engineering teams.
-    }
-\end{center}
-\vspace{-5pt}
-
-%-----------EDUCATION-----------
-\section{Education}
-\vspace{1pt}
-
-\noindent \textbf{\large University of Indonesia} \hfill \textbf{Depok, Indonesia} \\
-\textit{Undergraduate Computer Science} \hfill \textit{Aug 2022 -- Aug 2026}
+\sectionhead{Selected experience}
+\entry{PT Omni Solutions Indonesia}{AI Engineer}{September--December 2026}
 \begin{itemize}
-    \item \textbf{Focus Areas:} Software Engineering, Web \& Mobile Development, Deep Learning, Natural Language Processing, Computer Vision, Algorithms \& Complexity.
-    \item \textbf{Academic Mentorship:} Teaching Assistant for AI and Data Science Introductory Course (2026), Calculus 1 (Short Semester 2026, Regular \& International 2023--2024), Software Engineering Project (2025), Operating Systems (2025), and Calculus 2 (2024).
-    \item \textbf{Student Psychological Support:} Peer Counselor at Curhat Sama Panda, supporting student mental health at Faculty of Computer Science.
-\end{itemize}
-\vspace{2pt}
-
-%-----------AI RESEARCH & ENGINEERING EXPERIENCE-----------
-\section{AI Research \& Engineering Experience}
-\vspace{1pt}
-
-\noindent \textbf{\large NVIDIA} \hfill \textbf{Remote} \\
-\textit{\textbf{AI Research Intern}} \hfill \textit{Jan 2025 -- Jun 2025}
-\begin{itemize}
-    \item \textbf{Sequence Architecture Benchmarking:} Evaluated non-Transformer recurrent architectures (\textbf{RWKV-v4} \& \textbf{RWKV-v7}) against \textbf{Transformers}, \textbf{LSTMs}, and \textbf{GRUs} for formal regular language expressivity.
-    \item \textbf{CUDA Kernel Implementation:} Developed a custom PyTorch \textbf{CUDA C++ WKV Operator} (\texttt{wkv\_kernel.cu}) for accelerated recurrent state transition computations.
-    \item \textbf{Formal Language Evaluation \& Hard Negatives:} Designed synthetic benchmarks ($L_1$--$L_4$ covering parity counting, substring matching, and language unions) with 1--3 edit-distance near-miss hard negative perturbations to stress-test model decision boundaries.
-\end{itemize}
-\vspace{2pt}
-
-\noindent \textbf{\large Meeting.ai} \hfill \textbf{Jakarta, Indonesia} \\
-\textit{AI Engineer Intern} \hfill \textit{Jul 2025 -- Dec 2025}
-\begin{itemize}
-    \item \textbf{ASR Performance Stress-Testing:} Benchmarked Automatic Speech Recognition (ASR) pipelines under high concurrency (10+ simultaneous sessions) to isolate latency bottlenecks and ensure deployment stability.
-    \item \textbf{Speaker Verification Optimization:} Compression-optimized a Speaker Verification model using knowledge distillation, significantly reducing parameter footprint while maintaining accuracy and achieving faster inference throughput.
-    \item \textbf{Active Learning Pipeline:} Architected a user-in-the-loop correction mechanism within the Speaker Verification pipeline to dynamically resolve clustering ambiguities and continuously improve downstream model accuracy.
-\end{itemize}
-\vspace{2pt}
-
-\noindent \textbf{\large Intergalactic Science Kingdom} \hfill \textbf{Remote} \\
-\textit{AI Engineer \& Back End Engineer (Volunteer)} \hfill \textit{Jan 2026 -- Jul 2026}
-\begin{itemize}
-    \item \textbf{Marie Chan Full-Stack Architecture:} Architected and deployed \textit{Marie Chan}, an interactive AI system combining Go (Golang) and Django backends for real-time API performance and backend stability.
-    \item \textbf{Agentic AI \& BDD/TDD Workflows:} Applied Behavior-Driven Development (BDD) and Test-Driven Development (TDD) to guide and validate software engineering workflows powered by Agentic AI.
-    \item \textbf{LLM Pipeline Orchestration:} Integrated OpenRouter API for dynamic multi-model LLM routing, optimizing inference latency, context window management, and speech synthesis pipelines.
-\end{itemize}
-\vspace{2pt}
-
-\noindent \textbf{\large Indonesia AI x OMDENA Forest Fire Project} \hfill \textbf{Indonesia} \\
-\textit{AI \& Data Science Contributor} \hfill \textit{Aug 2022 -- Sep 2022}
-\begin{itemize}
-    \item \textbf{Data Engineering:} Curated, preprocessed, and normalized multi-source environmental datasets to enhance training data quality for forest fire risk prediction models.
-    \item \textbf{Model Fine-Tuning:} Fine-tuned predictive algorithms to maximize early detection accuracy and support proactive community safety initiatives.
+  \item Benchmarked time-series forecasting models using sensor and weather histories. Added checks that withhold predictions when sensor readings are stale.
+  \item Implemented recovery for interrupted recordings and isolated upload failures so live calls could continue in a real-time communications application.
+  \item Optimized queries for reviewing recorded speech and added automated checks for recording workflows to the continuous integration pipeline.
 \end{itemize}
 
-%=================== PAGE 2 ===================
+\entry{NVIDIA}{AI Research Intern \sep \site{projects/sequence-model-capacity-regular-languages/}{Research write-up}}{January--June 2025}
+\begin{itemize}
+  \item Compared RWKV-v4 and RWKV-v7 with a Transformer, LSTM and GRU on four regular languages, testing whether the models could learn parity, substring and combined rules.
+  \item Generated hard negatives one to three edits from valid strings to test whether models could distinguish near misses from valid sequences.
+  \item Built a custom \textbf{CUDA C++} operator for \textbf{PyTorch} with fused forward and backward passes for the weighted key-value (WKV) computation. This made it practical to test multiple sequence lengths and model sizes.
+\end{itemize}
+
+\entry{Meeting.ai}{AI Engineer Intern}{July--December 2025}
+\begin{itemize}
+  \item Stress-tested automatic speech recognition (ASR) with \textbf{10+ simultaneous sessions} to isolate latency bottlenecks under load.
+  \item Used knowledge distillation to reduce the size of a speaker verification model while preserving accuracy.
+  \item Built a workflow for users to correct ambiguous speaker assignments.
+\end{itemize}
+
+\sectionhead{Technical skills}
+\textbf{Languages}\quad Python, CUDA C++, TypeScript, Go, SQL, Java, Dart\par
+\textbf{Machine learning}\quad PyTorch, TensorFlow, Hugging Face, scikit-learn, OpenCV, NumPy, pandas\par
+\textbf{Software and data}\quad Django, PostgreSQL, Docker, Git, Linux, CI/CD, Google Cloud, Flutter
+
+\sectionhead{Education}
+\textbf{University of Indonesia} \sep BSc in Computer Science\hfill{\small\color{secondary}August 2022--August 2026}\par
+Teaching assistant across five courses, including AI and Data Science and Operating Systems.
+
 \newpage
+{\Large\bfseries Darrel Danadyaksa Poli}\hfill{\small\color{secondary}AI Engineer\sep 2 / 2}\par
 
-%-----------VOLUNTEERING & LEADERSHIP EXPERIENCE-----------
-\section{Volunteering \& Leadership Experience}
-\vspace{1pt}
+\sectionhead{Selected projects and competitions}
+\project{\site{projects/multimodal-emotion-detection/}{Indonesian emotion classification}}{Satria Data 2025}{
+Evaluated an IndoBERT text classifier for eight overlapping emotion labels. The text-only model scored \textbf{0.6975 micro-F1} and \textbf{0.2740 macro-F1}. The gap highlighted the need to examine performance on less frequent emotions.}
+\project{\site{projects/illegal-parking-detection/}{Video-based parking detection}}{Gemastik 2024 \sep National Top 10}{
+Combined YOLOv8 detections with ByteTrack to follow vehicles across frames. Used time spent inside a restricted area to distinguish a passing vehicle from one that stayed parked.}
+\project{\site{projects/indobert-clickbait-classifier/}{Indonesian headline classification}}{Gemastik 2023 \sep National Top 10}{
+Fine-tuned IndoBERT on labeled Indonesian news headlines. Measured precision and F1 to track false alarms as well as missed clickbait.}
+\project{\site{projects/tak-sendiri/}{Tak Sendiri}}{Garuda Hacks 4.0 \sep Honorable Mention, 2023}{
+Built a conversational screening tool with a referral path to human support for people in distress.}
 
-\noindent \textbf{\large Candidate College} \hfill \textbf{Indonesia} \\
-\textit{Back End Developer} \hfill \textit{Jun 2024 -- Oct 2024}
-\begin{itemize}
-    \item \textbf{RESTful API \& Database Engineering:} Developed and maintained server-side logic, databases, and RESTful APIs using Laravel, collaborating with front-end teams and stakeholders to ensure high performance.
-    \item \textbf{Database Modeling \& Architecture:} Created Entity-Relationship (EER) diagrams and database models aligned with business needs, enforcing clean code practices, design patterns, and scalable software architecture principles.
-    \item \textbf{API Documentation \& Leadership:} Led Swagger integration for automated API documentation as Co-Head of the Website Development Division, improving API accessibility for internal and external teams.
-    \item \textbf{DevOps \& Testing:} Implemented CI/CD pipelines and robust test suites to ensure code quality, maintainability, and streamlined deployments.
-\end{itemize}
-\vspace{2pt}
+\sectionhead{Engineering and leadership}
+\project{Intergalactic Science Kingdom \sep AI \& Backend Engineer (Volunteer)}{January--July 2026}{
+Built and deployed Go and Django services for \site{projects/marie-chan/}{Marie Chan}. Integrated multiple language models, conversation history and speech synthesis, and tested conversational workflows.}
+\project{BEM Fakultas Ilmu Komputer UI \sep IT Division Coordinator}{July 2025--January 2026}{
+Coordinated software delivery across university projects and reviewed architecture decisions with development teams.}
+\project{\site{projects/sikap-anti-bullying/}{SIKAP} \sep Software Engineer}{August--November 2025}{
+Developed a Django backend and Flutter app for anonymous reporting of bullying. Conducted user acceptance tests across dozens of Indonesian schools and used feedback to refine the workflow.}
+\project{Candidate College \sep Backend Developer}{June--October 2024}{
+Developed Laravel APIs and relational data models. Led the integration of Swagger documentation and set up automated tests and continuous integration.}
 
-\noindent \textbf{\large SIKAP} \hfill \textbf{Indonesia} \\
-\textit{Software Engineer} \hfill \textit{Aug 2025 -- Nov 2025}
-\begin{itemize}
-    \item \textbf{Cross-Platform Engineering:} Engineered a cross-platform anti-bullying information system using Django for the backend and Flutter for the mobile interface, ensuring secure and anonymous reporting.
-    \item \textbf{UAT \& User-Centered Design:} Conducted User Acceptance Testing (UAT) across dozens of Indonesian schools, utilizing direct user feedback to refine features and improve system stability following ADDIE and UCD principles.
-\end{itemize}
-\vspace{2pt}
-
-\noindent \textbf{\large Student Executive Board (BEM Fakultas Ilmu Komputer UI)} \hfill \textbf{Depok, Indonesia} \\
-\textit{Coordinator, Information Technology Division} \hfill \textit{Jul 2025 -- Jan 2026}
-\begin{itemize}
-    \item \textbf{Engineering Leadership:} Directed and reviewed software development workflows, applying industry-standard software engineering methodologies and architectural best practices.
-    \item \textbf{Technical Guidance \& Quality Control:} Provided hands-on technical guidance on system architecture, maintainability, and quality control mechanisms for ongoing IT projects across multiple divisions.
-\end{itemize}
-\vspace{2pt}
-
-\noindent \textbf{\large Rentang Jiwa} \hfill \textbf{Indonesia} \\
-\textit{Peer Counselor} \hfill \textit{Jan 2024 -- Jun 2024}
-\begin{itemize}
-    \item \textbf{Client Counseling:} Offered structured peer counseling and psychoeducation using counseling psychology best practices to build client rapport and facilitate psychological support.
-\end{itemize}
-\vspace{3pt}
-
-%-----------PROJECTS & ACHIEVEMENTS-----------
-\section{Projects \& Achievements}
-\vspace{1pt}
-
-\begin{itemize}[leftmargin=0.15in, itemsep=1.2pt]
-    \item \textbf{Multimodal Emotion \& Journaling System (Satria Data 2025):} Proposed video (ViT-LSTM), audio (CNN+GRU), and Whisper-transcribed text (IndoBERT) fusion for 8-class multilabel emotion detection; text-only ablation reached \textbf{0.6975 micro-F1} (\textbf{0.2740 macro-F1}).
-    \item \textbf{Illegal Parking CV System (Gemastik 2024):} Engineered a \textbf{YOLOv8} \& \textbf{OpenCV} multi-object tracking pipeline (ByteTrack) for real-time CCTV feeds to detect spatial boundary intrusions and vehicle dwell time violations.
-    \item \textbf{\href{https://github.com/KronosDP/Clickbait-Classifier-for-Gemastik-2023}{IndoBERT Clickbait Classification (Gemastik 2023):}} Top 10 Finalist; fine-tuned \textbf{IndoBERT} (\texttt{indobert-base-p1}) using \textbf{PyTorch} \& \textbf{Hugging Face Transformers} to classify Indonesian news headlines with high F1-score and precision.
-    \item \textbf{\href{https://kronosdp.github.io/cv/sertifikat/Honorable\%20Mention\%20Future\%20of\%20AI-Darrel.png}{Garuda Hacks 4.0 Honorable Mention (2023):}} Awarded Honorable Mention for building \textit{Tak Sendiri}, a conversational AI agent (LLM \& NLP pipeline) for early depression screening and crisis referral.
-    \item \textbf{SafetyPin Social Security Startup (2025):} Co-founded SafetyPin platform using Django \& Flutter for real-time geo-location tracking and automated emergency alert dispatch systems.
-    \item \textbf{\href{https://kronosdp.github.io/cv/sertifikat/Darrel\%20Danadyaksa\%20Poli_klinik_makara_pc.pdf}{Certified Peer Counselor Training (2023):}} Completed formal certification in peer counseling, crisis support, and psychological intervention techniques.
-\end{itemize}
-\vspace{3pt}
-
-%-----------TECHNICAL SKILLS-----------
-\section{Technical Skills \& Expertise}
-\vspace{1pt}
-
-\begin{itemize}[leftmargin=0.15in, itemsep=1.0pt]
-    \item \textbf{Software Engineering \& Backend:} RESTful APIs, System Architecture, Database Design (EER), Microservices, Agentic AI Workflows, BDD, TDD, CI/CD, DevOps.
-    \item \textbf{Programming Languages:} Python, Go (Golang), Java, PHP, Rust, Dart, SQL (PostgreSQL, MySQL).
-    \item \textbf{Frameworks \& Libraries:} Django, Spring Boot, Laravel, Flutter, PyTorch, TensorFlow, Keras, HuggingFace, OpenCV, Scikit-Learn, Pandas, NumPy.
-    \item \textbf{Developer Tools \& Cloud:} Docker, Git, GCP, Supabase, Postman, Linux/Unix, OpenRouter LLM APIs.
-    \item \textbf{Soft Skills \& Leadership:} Software Engineering Leadership, Code Review, Mentoring, Critical Thinking, Active Listening, Agile/Scrum.
-\end{itemize}
-
+\sectionhead{Teaching and technical training}
+\project{\site{talks/odp-bni-officer-development-program/}{BNI University \sep Retrieval-augmented generation}}{2026}{
+Led a six-hour workshop for about 30 participants through Pusilkom UI. Taught hybrid search, reranking and evaluation of retrieval quality and answer groundedness.}
+\project{\site{talks/compfest-18-academy-ensemble-learning-xai/}{COMPFEST 18 \sep Ensemble learning and explainable AI}}{2026}{
+Taught a two-hour session on bagging, boosting and stacking, then showed how to explain individual predictions with SHAP and LIME.}
+\project{\site{kalkulus/}{University of Indonesia \sep Calculus practice portal}}{2026}{
+Built an interactive portal with \textbf{124 exercises across six problem sets}, searchable worked solutions, typeset mathematics and diagrams.}
 \end{document}

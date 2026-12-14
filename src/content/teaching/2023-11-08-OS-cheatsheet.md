@@ -48,7 +48,7 @@ Next, to compress convert `tarball` to `xz`, do this line. The example below is 
 xz -v WEEK07.tar
 ```
 
-### Encrypting the file Aymmetrically
+### Encrypting the file asymmetrically {#encrypting-the-file-aymmetrically}
 
 To encrypt your file, do this line. This line basically made a new file called `WEEK07.tar.xz.asc` from `WEEK07.tar.xz`. The `asc` file is the file that has been encrypted.
 

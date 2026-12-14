@@ -1,4 +1,5 @@
 ---
+import { experience } from '../lib/experience';
 import { gemastikFinalistYears } from '../lib/awards';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -12,16 +13,16 @@ const selectedWork = allProjects.slice(0, 3);
 const research = (await getCollection('research'))[0];
 ---
 
-<BaseLayout title="Darrel Danadyaksa Poli">
+<BaseLayout title="Darrel Danadyaksa Poli - AI Engineer & Researcher">
   <TerminalIntro slot="intro" />
   <!-- Hero -->
   <section class="container hero">
     <div class="dot-grid" style="right: 340px; top: 44px;"></div>
     <div class="hero__main" data-reveal>
       <span class="eyebrow">// featured research · {research.data.org}</span>
-      <h1 class="hero__title">
+      <h2 class="hero__title">
         {research.data.question.replace('regular languages?', '')}<span class="hero__accent">regular languages?</span>
-      </h1>
+      </h2>
       <p class="hero__lede">{research.data.summary}</p>
       <div class="hero__ctas">
         <a href={`/projects/${research.data.slug}/`} class="btn btn--primary">Read the write-up <Icon name="arrow-right" size={14} /></a>
@@ -40,8 +41,8 @@ const research = (await getCollection('research'))[0];
       <div class="identity-card__header">
         <img src="/images/profile.webp" alt="Darrel Danadyaksa Poli" width="56" height="56" class="identity-card__avatar" />
         <div>
-          <p class="identity-card__name">Darrel Danadyaksa Poli</p>
-          <p class="identity-card__role">AI Researcher & Software Engineer</p>
+          <h1 class="identity-card__name">Darrel Danadyaksa Poli</h1>
+          <p class="identity-card__role">AI Engineer & Researcher</p>
         </div>
       </div>
       <div class="identity-card__divider"></div>
@@ -53,9 +54,9 @@ const research = (await getCollection('research'))[0];
       <div class="identity-card__divider"></div>
       <p class="eyebrow identity-card__worked-at-label">// worked at</p>
       <div class="identity-card__worked-at">
-        <span>NVIDIA: <em>AI Research</em></span>
-        <span>Meeting.ai: <em>AI Engineering</em></span>
-        <span>BEM Fakultas Ilmu Komputer UI: <em>IT Coordinator</em></span>
+        <span>{experience[0].org} · <em>{experience[0].role}</em></span>
+        <span>NVIDIA · <em>AI Research Intern</em></span>
+        <span>Meeting.ai · <em>AI Engineer Intern</em></span>
       </div>
     </aside>
   </section>
@@ -95,38 +96,19 @@ const research = (await getCollection('research'))[0];
     <span class="eyebrow">// experience</span>
     <h2 class="section__title" style="margin-bottom: 24px;">Where the work happened</h2>
     <div class="timeline">
-      <div class="timeline__item" data-reveal>
-        <span class="timeline__date">Jan-Jun 2025</span>
-        <span class="timeline__rail"><span class="timeline__dot timeline__dot--accent"></span><span class="timeline__line"></span></span>
-        <div>
-          <p class="timeline__role">AI Research Intern · <span class="timeline__org">NVIDIA</span></p>
-          <p class="timeline__desc">Non-Transformer sequence architectures for formal-language expressivity. Custom CUDA C++ WKV operator; synthetic L1-L4 benchmarks with 1-3 edit-distance hard negatives.</p>
+      {experience.map((job, index) => (
+        <div class:list={['timeline__item', { 'timeline__item--last': index === experience.length - 1 }]} data-reveal>
+          <span class="timeline__date">{job.dates}</span>
+          <span class="timeline__rail">
+            <span class:list={['timeline__dot', { 'timeline__dot--accent': job.org === 'NVIDIA' }]}></span>
+            {index < experience.length - 1 && <span class="timeline__line"></span>}
+          </span>
+          <div>
+            <p class="timeline__role">{job.role} · <span class="timeline__org">{job.org}</span></p>
+            <p class="timeline__desc">{job.summary}</p>
+          </div>
         </div>
-      </div>
-      <div class="timeline__item" data-reveal>
-        <span class="timeline__date">Jul-Dec 2025</span>
-        <span class="timeline__rail"><span class="timeline__dot"></span><span class="timeline__line"></span></span>
-        <div>
-          <p class="timeline__role">AI Engineer Intern · <span class="timeline__org">Meeting.ai</span></p>
-          <p class="timeline__desc">ASR concurrency stress-testing, speaker-verification distillation, and an active-learning correction loop for clustering ambiguity.</p>
-        </div>
-      </div>
-      <div class="timeline__item" data-reveal>
-        <span class="timeline__date">Jan-Jul 2026</span>
-        <span class="timeline__rail"><span class="timeline__dot"></span><span class="timeline__line"></span></span>
-        <div>
-          <p class="timeline__role">AI & Backend Engineer · <span class="timeline__org">Intergalactic Science Kingdom</span></p>
-          <p class="timeline__desc">Marie Chan: Go + Django backends, OpenRouter multi-model LLM routing, BDD/TDD around agentic workflows.</p>
-        </div>
-      </div>
-      <div class="timeline__item timeline__item--last" data-reveal>
-        <span class="timeline__date">Jul 2025-Jan 2026</span>
-        <span class="timeline__rail"><span class="timeline__dot"></span></span>
-        <div>
-          <p class="timeline__role">IT Division Coordinator · <span class="timeline__org">BEM Fakultas Ilmu Komputer UI</span></p>
-          <p class="timeline__desc">Directed development workflows and reviewed architecture across university-wide IT projects.</p>
-        </div>
-      </div>
+      ))}
     </div>
   </section>
 
@@ -135,8 +117,8 @@ const research = (await getCollection('research'))[0];
     <div data-reveal>
       <span class="eyebrow">// about</span>
       <h2 class="section__title">Engineer first, researcher by habit</h2>
-      <p class="about-toolkit__p">I like problems where the research question and the deployment constraint are the same problem: can this architecture represent the thing at all, and can it run fast enough to matter. That is why the NVIDIA work involved writing a CUDA kernel, and why the Meeting.ai work involved a latency harness rather than a notebook.</p>
-      <p class="about-toolkit__p">Outside that: five semesters as a teaching assistant at UI, a certified peer counselor at <em>Curhat Sama Panda</em>, and enough flight-sim hours to be opinionated about approach plates.</p>
+      <p class="about-toolkit__p">At NVIDIA, I wanted to know how close a string could get to a valid example before a model misclassified it. At Omni, I faced a different question. How old can a sensor reading be before a forecast stops being useful?</p>
+      <p class="about-toolkit__p">I also taught five courses as a teaching assistant at UI, trained as a peer counselor at <em>Curhat Sama Panda</em>, and logged enough flight-sim hours to be opinionated about approach plates.</p>
     </div>
     <div data-reveal style="--reveal-delay: 100ms;">
       <span class="eyebrow">// toolkit</span>
@@ -463,7 +445,14 @@ const research = (await getCollection('research'))[0];
     line-height: 1.6;
     color: var(--color-muted);
   }
+  .contact-band__ctas .btn {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
   .contact-band__ctas {
+    min-width: 0;
+    max-width: 100%;
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
@@ -484,12 +473,14 @@ const research = (await getCollection('research'))[0];
       gap: 32px;
     }
     .timeline__item {
-      grid-template-columns: 100px 16px 1fr;
+      grid-template-columns: 145px 16px 1fr;
       gap: 12px;
     }
   }
 
   @media (max-width: 520px) {
+    .contact-band { padding: 19px; }
+    .contact-band__ctas .btn { padding-inline: 12px; font-size: 13px; }
     .hero__title {
       font-size: 32px;
     }
