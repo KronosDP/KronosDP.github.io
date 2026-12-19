@@ -1,0 +1,49 @@
+Darrel Danadyaksa Poli
+Machine Learning Engineer • Jakarta, Indonesia (UTC+7) • darrel.danadyaksa19@gmail.com
+kronosdp.github.io • github.com/KronosDP • linkedin.com/in/darrel-danadyaksa-poli
+
+Research Experience
+
+NVIDIA AI Research Intern January–June 2025
+Universitas Indonesia (UI) × NVIDIA AI Technology Center
+NVAITC–MATH4AI research collaboration • https://kronosdp.github.io/projects/sequence-model-capacity-regular-languages/
+• Implemented a CUDA C++ operator for PyTorch with fused kernels for the forward and backward passes
+of RWKV’s weighted key-value computation.
+• Built a Python and PyTorch benchmark comparing RWKV-7 with RNN, LSTM, GRU and Transformer
+baselines on four regular languages across 472,506 test examples and two length settings.
+
+Engineering Experience
+
+PT Omni Solutions Indonesia September–December 2026
+AI Engineer
+• Evaluated 13 forecasting approaches offline on 34 half-hour test windows. An ensemble selected on
+validation data cut dissolved oxygen RMSE by 28% versus TimesFM 3, from 0.441 to 0.317 mg/L.
+• Batched SQL queries and added SQLite indexes, cutting p95 latency for the incident detail API from
+14.25 to 2.23 ms in a local benchmark with 2,000 recordings and 4,000 audit events.
+
+Meeting.ai July–December 2025
+AI Engineer Intern
+• Built a load test for 10+ concurrent automatic speech recognition (ASR) sessions and measured latency
+at each stage to locate bottlenecks.
+• Used knowledge distillation to train a smaller speaker verification model and built a workflow for users to
+correct ambiguous speaker assignments.
+
+Selected Projects
+
+Marie Chan • Volunteer AI & Backend Engineer January–July 2026
+Deployed Go and Django services for Intergalactic Science Kingdom. Routed large language model (LLM)
+requests through OpenRouter and integrated conversation history and speech synthesis.
+
+Video-based parking detection Gemastik 2024 • National Top 10
+Combined YOLOv8 detections with ByteTrack to track vehicles across frames. Used time spent in a
+restricted area to distinguish parked vehicles from passing traffic.
+
+Technical Skills
+
+ML and data Python, PyTorch, scikit-learn, OpenCV, NumPy, pandas, SQL
+Systems CUDA C++, Go, Django, PostgreSQL, SQLite, Docker, Git, Linux, CI/CD
+
+Education
+
+University of Indonesia • BSc in Computer Science August 2022–August 2026
+Teaching assistant for five courses, including AI and Data Science, Operating Systems and Calculus.

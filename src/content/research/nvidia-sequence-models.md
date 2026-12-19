@@ -1,56 +1,54 @@
 ---
 title: "NVIDIA AI Research Intern"
-question: "Can linear-attention RNNs recognise formal regular languages?"
+question: "Can RWKV-7 learn regular languages?"
 slug: sequence-model-capacity-regular-languages
 org: "NVIDIA · AI Research Intern · Jan-Jun 2025"
-role: "Sole researcher on this workstream"
-dateRange: "Jan-Jun 2025"
+role: "NVIDIA AI Research Intern, NVAITC–MATH4AI"
+dateRange: "Jan–Jun 2025"
 duration: "6 months, remote"
-modelsCompared: ["RWKV-v4", "RWKV-v7", "Transformer", "LSTM", "GRU"]
-stack: ["PyTorch", "CUDA C++", "Python"]
+modelsCompared: ["RWKV-7", "GRU", "RNN", "LSTM", "Transformer"]
+stack: ["Python", "PyTorch", "CUDA C++"]
 summary: >
-  I tested whether RWKV could recognise four regular languages, from parity
-  to combinations of rules. I compared it with Transformers, LSTMs and GRUs
-  on strings just one to three edits away from a valid example.
-figureCaption: "Fig. 1. Relative performance by language for RWKV-v7, Transformer, LSTM and GRU. Exact scores are undisclosed."
+  In a research collaboration between Universitas Indonesia and the NVIDIA AI Technology Center,
+  I tested five models on strings up to 300 tokens long. At 290–300 tokens, RWKV-7 peaked at 100% accuracy on substring recognition and 70% on parity.
+figureCaption: "Peak test accuracy by task. Models trained on 90–100 tokens and tested on 290–300. Adapted from Figure 4.2 of my June 2025 report."
 image: /images/research/rwkv-l1-l4-comparison.png
 benchmarkIntro: >
-  Four synthetic regular languages, chosen so each isolates a different
-  failure mode rather than blending them:
+  I built a Python and PyTorch benchmark to test whether a rule learned on short strings still held on longer ones.
+  In the first experiment I trained on 40–50 tokens, validated on 90–100 and tested on 190–200.
+  In the second, those ranges were 90–100, 190–200 and 290–300. Across the four tasks and two length settings,
+  the datasets contained 502,585 training examples, 491,374 validation examples and 472,506 test examples.
 languages:
   - code: L1
-    description: "Parity tracking. A single bit records even or odd parity for arbitrarily long inputs."
+    description: "Repetition. Accept zero or more copies of the pair ab, including the empty string."
   - code: L2
-    description: "Substring matching, requiring positional recall over long spans."
+    description: "Parity. Accept strings over a and b when the number of a’s is even."
   - code: L3
-    description: "Language union, requiring tracking two hypotheses at once."
+    description: "Substring. Accept strings over a, b and c that contain the consecutive letters abbccc."
   - code: L4
-    description: "Composed constraints: the combination, as an upper-bound check."
+    description: "Union. Accept a string if it satisfies the repetition rule (L1) or the substring rule (L3)."
 hardNegativesIntro: >
-  Random negatives are too easy: a model can pass by learning surface
-  statistics. Every negative in the suite is a perturbation of a positive at
-  edit distance 1-3, so a correct answer requires the decision boundary to
-  sit exactly on the language, not near it.
+  I mixed random invalid strings with near misses made by inserting, deleting or substituting one to three
+  characters in valid strings. These L1 examples show how a single substitution breaks the repeated pair.
 hardNegativeExamples:
   - verdict: accept
     sequence: "a b a b a b"
-    note: "positive"
+    note: "three copies of ab"
   - verdict: reject
     sequence: "a b a b a a"
-    note: "edit distance 1"
+    note: "last pair is aa"
   - verdict: reject
     sequence: "a b b b a b"
-    note: "edit distance 1, different position"
+    note: "middle pair is bb"
 cudaIntro: >
-  RWKV's WKV state transition is sequential, so the naive PyTorch
-  implementation launches a kernel per timestep and dominates training time.
-  I wrote wkv_kernel.cu as a custom C++/CUDA extension with a fused forward
-  and backward pass, which made sweeps over sequence length and model size
-  affordable enough to run the full architecture grid.
+  RWKV updates a recurrent state at each step. I wrote wkv_kernel.cu as a custom CUDA C++ extension for
+  PyTorch, fusing the operations in the forward and backward passes of the weighted key-value computation.
+  I used mixed precision during training and varied input length and model size across runs.
 resultsNote: >
-  Quantitative results from this internship are not published. The setup,
-  benchmark design and kernel are described here in full; I'm happy to walk
-  through findings and their limitations in conversation.
+  After training on 90–100 tokens, RWKV-7 reached 100% peak test accuracy on substring recognition at
+  290–300 tokens, compared with 50% for GRU. On parity, the two were much closer at 70% and 68%.
+  GRU led on the union task at 100% versus 96% for RWKV-7.
+  These are the best observed scores for each task in this length setting. They do not estimate typical performance across runs.
 prevProjectSlug: multimodal-emotion-detection
 nextProjectSlug: speaker-verification-distilled
 order: 1

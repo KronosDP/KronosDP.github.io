@@ -1,84 +1,96 @@
 Darrel Danadyaksa Poli
-AI Engineer • Jakarta, Indonesia • darrel.danadyaksa19@gmail.com
+AI Engineer • Jakarta, Indonesia (UTC+7) • darrel.danadyaksa19@gmail.com
 kronosdp.github.io • github.com/KronosDP • linkedin.com/in/darrel-danadyaksa-poli
-I build time-series forecasting and speech systems, from evaluating models to keeping applications reliable
-when data is missing or connections drop. At NVIDIA, I compared five sequence architectures on regular
-languages and implemented recurrent state updates in CUDA C++ for PyTorch.
 
-Selected experience
+Research Experience
+
+NVIDIA AI Research Intern January–June 2025
+Universitas Indonesia (UI) × NVIDIA AI Technology Center
+NVAITC–MATH4AI research collaboration • https://kronosdp.github.io/projects/sequence-model-capacity-regular-languages/
+• Built a Python and PyTorch benchmark comparing RWKV-7 with RNN, LSTM, GRU and Transformer
+baselines on four regular languages across 472,506 test examples and two length settings.
+• Generated random invalid strings and near misses one to three edits from valid examples.
+• Trained on 90–100-token sequences with mixed precision. On the substring task at 290–300 tokens,
+RWKV-7 reached 100% peak test accuracy versus 50% for GRU.
+• Implemented a CUDA C++ operator for PyTorch with fused kernels for the forward and backward passes
+of RWKV’s weighted key-value computation.
+
+Engineering Experience
 
 PT Omni Solutions Indonesia September–December 2026
 AI Engineer
-• Benchmarked time-series forecasting models using sensor and weather histories. Added checks that
-withhold predictions when sensor readings are stale.
-• Implemented recovery for interrupted recordings and isolated upload failures so live calls could continue
-in a real-time communications application.
-• Optimized queries for reviewing recorded speech and added automated checks for recording workflows to
-the continuous integration pipeline.
-NVIDIA January–June 2025
-AI Research Intern • https://kronosdp.github.io/projects/sequence-model-capacity-regular-languages/
-• Compared RWKV-v4 and RWKV-v7 with a Transformer, LSTM and GRU on four regular languages,
-testing whether the models could learn parity, substring and combined rules.
-• Generated hard negatives one to three edits from valid strings to test whether models could distinguish
-near misses from valid sequences.
-• Built a custom CUDA C++ operator for PyTorch with fused forward and backward passes for the weighted
-key-value (WKV) computation. This made it practical to test multiple sequence lengths and model sizes.
+• Evaluated 13 forecasting approaches offline on 34 half-hour test windows. An ensemble selected on
+validation data cut dissolved oxygen RMSE by 28% versus TimesFM 3, from 0.441 to 0.317 mg/L.
+• Found that the ensemble missed all three drops below a test threshold of 6.5 mg/L. Recommended using
+sensor readings for alarms.
+• Batched SQL queries and added SQLite indexes, cutting p95 latency for the incident detail API from
+14.25 to 2.23 ms in a local benchmark with 2,000 recordings and 4,000 audit events.
+• Isolated upload failures so live calls could continue. Implemented recovery for interrupted recordings and
+added automated tests to the continuous integration pipeline.
+
 Meeting.ai July–December 2025
 AI Engineer Intern
-• Stress-tested automatic speech recognition (ASR) with 10+ simultaneous sessions to isolate latency
-bottlenecks under load.
-• Used knowledge distillation to reduce the size of a speaker verification model while preserving accuracy.
-• Built a workflow for users to correct ambiguous speaker assignments.
+• Built a load test for 10+ concurrent automatic speech recognition (ASR) sessions and measured latency
+at each stage to locate bottlenecks.
+• Used knowledge distillation to train a smaller speaker verification model and built a workflow for users to
+correct ambiguous speaker assignments.
 
-Technical skills
+Technical Skills
 
-Languages Python, CUDA C++, TypeScript, Go, SQL, Java, Dart
-Machine learning PyTorch, TensorFlow, Hugging Face, scikit-learn, OpenCV, NumPy, pandas
-Software and data Django, PostgreSQL, Docker, Git, Linux, CI/CD, Google Cloud, Flutter
+Languages Python, CUDA C++, SQL, Go, TypeScript
+Machine learning PyTorch, scikit-learn, Hugging Face, OpenCV, NumPy, pandas
+Software and data Django, PostgreSQL, SQLite, Docker, Git, Linux, CI/CD, Google Cloud
 
 Education
 
 University of Indonesia • BSc in Computer Science August 2022–August 2026
-Teaching assistant across five courses, including AI and Data Science and Operating Systems.
+Teaching assistant for five courses, including AI and Data Science, Operating Systems and Calculus.
 
-Selected projects and competitions
+Selected Projects and Competitions
 
 Indonesian emotion classification Satria Data 2025
-Evaluated an IndoBERT text classifier for eight overlapping emotion labels. The text-only model scored
-0.6975 micro-F1 and 0.2740 macro-F1. The gap highlighted the need to examine performance on less
-frequent emotions.
+Evaluated IndoBERT on eight overlapping emotion labels. The text-only model scored 0.6975 micro-F1 and
+0.2740 macro-F1, prompting a closer look at performance by label.
+
 Video-based parking detection Gemastik 2024 • National Top 10
-Combined YOLOv8 detections with ByteTrack to follow vehicles across frames. Used time spent inside a
-restricted area to distinguish a passing vehicle from one that stayed parked.
+Combined YOLOv8 detections with ByteTrack to track vehicles across frames. Used time spent in a
+restricted area to distinguish parked vehicles from passing traffic.
+
 Indonesian headline classification Gemastik 2023 • National Top 10
-Fine-tuned IndoBERT on labeled Indonesian news headlines. Measured precision and F1 to track false
-alarms as well as missed clickbait.
+Fine-tuned IndoBERT on labeled Indonesian news headlines. Tracked precision and F1 to evaluate the
+trade-off between false alarms and missed clickbait.
+
 Tak Sendiri Garuda Hacks 4.0 • Honorable Mention, 2023
 Built a conversational screening tool with a referral path to human support for people in distress.
 
-Engineering and leadership
+Additional Engineering and Leadership
 
-Intergalactic Science Kingdom • AI & Backend Engineer (Volunteer) January–July 2026
-Built and deployed Go and Django services for Marie Chan. Integrated multiple language models,
-conversation history and speech synthesis, and tested conversational workflows.
+Marie Chan • Volunteer AI & Backend Engineer January–July 2026
+Deployed Go and Django services for Intergalactic Science Kingdom. Routed large language model (LLM)
+requests through OpenRouter and integrated conversation history and speech synthesis.
+
 BEM Fakultas Ilmu Komputer UI • IT Division Coordinator July 2025–January 2026
 Coordinated software delivery across university projects and reviewed architecture decisions with
 development teams.
+
 SIKAP • Software Engineer August–November 2025
-Developed a Django backend and Flutter app for anonymous reporting of bullying. Conducted user
-acceptance tests across dozens of Indonesian schools and used feedback to refine the workflow.
+Developed a Django backend and Flutter app for anonymous bullying reports. Conducted user acceptance
+tests across dozens of Indonesian schools and used feedback to refine the reporting process.
+
 Candidate College • Backend Developer June–October 2024
-Developed Laravel APIs and relational data models. Led the integration of Swagger documentation and set
-up automated tests and continuous integration.
+Built Laravel APIs and relational data models. Integrated Swagger documentation and set up automated
+tests and continuous integration.
 
-Teaching and technical training
+Teaching and Technical Training
 
-BNI University • Retrieval-augmented generation 2026
+BNI University • Retrieval-augmented generation (RAG) 2026
 Led a six-hour workshop for about 30 participants through Pusilkom UI. Taught hybrid search, reranking and
-evaluation of retrieval quality and answer groundedness.
+how to evaluate retrieval quality and answer groundedness.
+
 COMPFEST 18 • Ensemble learning and explainable AI 2026
-Taught a two-hour session on bagging, boosting and stacking, then showed how to explain individual
+Taught a two-hour session on bagging, boosting and stacking. Demonstrated how to explain individual
 predictions with SHAP and LIME.
+
 University of Indonesia • Calculus practice portal 2026
 Built an interactive portal with 124 exercises across six problem sets, searchable worked solutions,
 typeset mathematics and diagrams.

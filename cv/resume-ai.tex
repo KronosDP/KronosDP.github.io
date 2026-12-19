@@ -1,107 +1,60 @@
-% Canonical source for both PDF filenames. See build.ps1 to refresh web assets.
-\documentclass[11pt,a4paper]{article}
-\usepackage[T1]{fontenc}
-\usepackage[scaled=0.96]{helvet}
-\renewcommand{\familydefault}{\sfdefault}
-\usepackage[margin=18mm,top=17mm,bottom=16mm]{geometry}
-\usepackage{microtype,enumitem,xcolor}
-\usepackage{hyperref}
-\input{glyphtounicode}
-\pdfgentounicode=1
-\definecolor{ink}{HTML}{152338}
-\definecolor{accent}{HTML}{006660}
-\definecolor{secondary}{HTML}{42566A}
-\definecolor{rulegray}{HTML}{A4C1C2}
-\hypersetup{pdftitle={Darrel Danadyaksa Poli - AI Engineer}, pdfauthor={Darrel Danadyaksa Poli},
-  pdfsubject={Machine learning engineering, sequence models and speech systems},
-  colorlinks=true,urlcolor=accent}
-\pagestyle{empty}
-\setlength{\parindent}{0pt}
-\setlist[itemize]{leftmargin=1.35em,label=\textcolor{accent}{\textbullet},labelsep=0.55em,
-  topsep=4pt,itemsep=4pt,parsep=0pt,partopsep=0pt}
-\setlength{\emergencystretch}{2em}
-\renewcommand{\baselinestretch}{1.10}
-\newcommand{\sectionhead}[1]{\par\addvspace{13pt}{\color{accent}\bfseries\large #1}\par
-  \vspace{3pt}{\color{rulegray}\hrule height 0.65pt}\vspace{7pt}}
-\newcommand{\entry}[3]{\par\addvspace{9pt}{\bfseries\large #1}\hfill{\small\color{secondary}#3}\par
-  \vspace{1pt}{\bfseries #2}\par}
-\newcommand{\project}[3]{\par\addvspace{9pt}\textbf{#1}\hfill{\small\color{secondary}#2}\par
-  \vspace{2pt}#3\par}
-\newcommand{\site}[2]{\href{https://kronosdp.github.io/#1}{#2}}
-\newcommand{\sep}{\hspace{0.65em}\textcolor{accent}{\textbullet}\hspace{0.65em}}
+% Full CV. Retain resume-ai.pdf for existing portfolio links.
+\IfFileExists{cv/common.tex}{\input{cv/common.tex}}{\input{common.tex}}
+\hypersetup{pdftitle={Darrel Danadyaksa Poli - AI Engineer - CV}}
 \begin{document}
-\color{ink}
-\raggedright
-{\fontsize{24}{27}\selectfont\bfseries Darrel Danadyaksa Poli}\par
-\vspace{4pt}
-{\large\bfseries\color{accent}AI Engineer}\sep Jakarta, Indonesia\sep
-\href{mailto:darrel.danadyaksa19@gmail.com}{darrel.danadyaksa19@gmail.com}\par
-\vspace{4pt}
-{\small\site{}{kronosdp.github.io}\sep\href{https://github.com/KronosDP}{github.com/KronosDP}\sep
-\href{https://www.linkedin.com/in/darrel-danadyaksa-poli/}{linkedin.com/in/darrel-danadyaksa-poli}}\par
-\vspace{10pt}
-I build time-series forecasting and speech systems, from evaluating models to keeping applications reliable when data is missing or connections drop.
-At \textbf{NVIDIA}, I compared five sequence architectures on regular languages and implemented recurrent state updates in CUDA C++ for PyTorch.
-
-\sectionhead{Selected experience}
-\entry{PT Omni Solutions Indonesia}{AI Engineer}{September--December 2026}
+\profile{AI Engineer}
+\research
 \begin{itemize}
-  \item Benchmarked time-series forecasting models using sensor and weather histories. Added checks that withhold predictions when sensor readings are stale.
-  \item Implemented recovery for interrupted recordings and isolated upload failures so live calls could continue in a real-time communications application.
-  \item Optimized queries for reviewing recorded speech and added automated checks for recording workflows to the continuous integration pipeline.
+  \benchmark
+  \negatives
+  \peak
+  \kernel
 \end{itemize}
 
-\entry{NVIDIA}{AI Research Intern \sep \site{projects/sequence-model-capacity-regular-languages/}{Research write-up}}{January--June 2025}
+\omni
 \begin{itemize}
-  \item Compared RWKV-v4 and RWKV-v7 with a Transformer, LSTM and GRU on four regular languages, testing whether the models could learn parity, substring and combined rules.
-  \item Generated hard negatives one to three edits from valid strings to test whether models could distinguish near misses from valid sequences.
-  \item Built a custom \textbf{CUDA C++} operator for \textbf{PyTorch} with fused forward and backward passes for the weighted key-value (WKV) computation. This made it practical to test multiple sequence lengths and model sizes.
+  \forecast
+  \alarms
+  \api
+  \item Isolated upload failures so live calls could continue. Implemented recovery for interrupted recordings and added automated tests to the continuous integration pipeline.
 \end{itemize}
 
-\entry{Meeting.ai}{AI Engineer Intern}{July--December 2025}
+\meeting
 \begin{itemize}
-  \item Stress-tested automatic speech recognition (ASR) with \textbf{10+ simultaneous sessions} to isolate latency bottlenecks under load.
-  \item Used knowledge distillation to reduce the size of a speaker verification model while preserving accuracy.
-  \item Built a workflow for users to correct ambiguous speaker assignments.
+  \asr
+  \distill
 \end{itemize}
 
-\sectionhead{Technical skills}
-\textbf{Languages}\quad Python, CUDA C++, TypeScript, Go, SQL, Java, Dart\par
-\textbf{Machine learning}\quad PyTorch, TensorFlow, Hugging Face, scikit-learn, OpenCV, NumPy, pandas\par
-\textbf{Software and data}\quad Django, PostgreSQL, Docker, Git, Linux, CI/CD, Google Cloud, Flutter
-
-\sectionhead{Education}
-\textbf{University of Indonesia} \sep BSc in Computer Science\hfill{\small\color{secondary}August 2022--August 2026}\par
-Teaching assistant across five courses, including AI and Data Science and Operating Systems.
+\sectionhead{Technical Skills}
+\textbf{Languages}\quad Python, CUDA C++, SQL, Go, TypeScript\par
+\textbf{Machine learning}\quad PyTorch, scikit-learn, Hugging Face, OpenCV, NumPy, pandas\par
+\textbf{Software and data}\quad Django, PostgreSQL, SQLite, Docker, Git, Linux, CI/CD, Google Cloud\par
+\education
 
 \newpage
-{\Large\bfseries Darrel Danadyaksa Poli}\hfill{\small\color{secondary}AI Engineer\sep 2 / 2}\par
+{\Large\bfseries Darrel Danadyaksa Poli}\hfill{\color{secondary}AI Engineer\sep 2 / 2}\par
 
-\sectionhead{Selected projects and competitions}
-\project{\site{projects/multimodal-emotion-detection/}{Indonesian emotion classification}}{Satria Data 2025}{
-Evaluated an IndoBERT text classifier for eight overlapping emotion labels. The text-only model scored \textbf{0.6975 micro-F1} and \textbf{0.2740 macro-F1}. The gap highlighted the need to examine performance on less frequent emotions.}
-\project{\site{projects/illegal-parking-detection/}{Video-based parking detection}}{Gemastik 2024 \sep National Top 10}{
-Combined YOLOv8 detections with ByteTrack to follow vehicles across frames. Used time spent inside a restricted area to distinguish a passing vehicle from one that stayed parked.}
-\project{\site{projects/indobert-clickbait-classifier/}{Indonesian headline classification}}{Gemastik 2023 \sep National Top 10}{
-Fine-tuned IndoBERT on labeled Indonesian news headlines. Measured precision and F1 to track false alarms as well as missed clickbait.}
-\project{\site{projects/tak-sendiri/}{Tak Sendiri}}{Garuda Hacks 4.0 \sep Honorable Mention, 2023}{
+\sectionhead{Selected Projects and Competitions}
+\emotion
+\vision
+\project{\href{https://github.com/KronosDP/Clickbait-Classifier-for-Gemastik-2023/blob/master/IndoBERT/clean/indobert_try_to_get_80.ipynb}{Indonesian headline classification}}{Gemastik 2023\sep National Top 10}{%
+Fine-tuned IndoBERT on labeled Indonesian news headlines. Tracked precision and F1 to evaluate the trade-off between false alarms and missed clickbait.}
+\project{\site{projects/tak-sendiri/}{Tak Sendiri}}{Garuda Hacks 4.0\sep Honorable Mention, 2023}{%
 Built a conversational screening tool with a referral path to human support for people in distress.}
 
-\sectionhead{Engineering and leadership}
-\project{Intergalactic Science Kingdom \sep AI \& Backend Engineer (Volunteer)}{January--July 2026}{
-Built and deployed Go and Django services for \site{projects/marie-chan/}{Marie Chan}. Integrated multiple language models, conversation history and speech synthesis, and tested conversational workflows.}
-\project{BEM Fakultas Ilmu Komputer UI \sep IT Division Coordinator}{July 2025--January 2026}{
+\sectionhead{Additional Engineering and Leadership}
+\marie
+\project{BEM Fakultas Ilmu Komputer UI\sep IT Division Coordinator}{July 2025--January 2026}{%
 Coordinated software delivery across university projects and reviewed architecture decisions with development teams.}
-\project{\site{projects/sikap-anti-bullying/}{SIKAP} \sep Software Engineer}{August--November 2025}{
-Developed a Django backend and Flutter app for anonymous reporting of bullying. Conducted user acceptance tests across dozens of Indonesian schools and used feedback to refine the workflow.}
-\project{Candidate College \sep Backend Developer}{June--October 2024}{
-Developed Laravel APIs and relational data models. Led the integration of Swagger documentation and set up automated tests and continuous integration.}
+\project{\site{projects/sikap-anti-bullying/}{SIKAP}\sep Software Engineer}{August--November 2025}{%
+Developed a Django backend and Flutter app for anonymous bullying reports. Conducted user acceptance tests across dozens of Indonesian schools and used feedback to refine the reporting process.}
+\project{Candidate College\sep Backend Developer}{June--October 2024}{%
+Built Laravel APIs and relational data models. Integrated Swagger documentation and set up automated tests and continuous integration.}
 
-\sectionhead{Teaching and technical training}
-\project{\site{talks/odp-bni-officer-development-program/}{BNI University \sep Retrieval-augmented generation}}{2026}{
-Led a six-hour workshop for about 30 participants through Pusilkom UI. Taught hybrid search, reranking and evaluation of retrieval quality and answer groundedness.}
-\project{\site{talks/compfest-18-academy-ensemble-learning-xai/}{COMPFEST 18 \sep Ensemble learning and explainable AI}}{2026}{
-Taught a two-hour session on bagging, boosting and stacking, then showed how to explain individual predictions with SHAP and LIME.}
-\project{\site{kalkulus/}{University of Indonesia \sep Calculus practice portal}}{2026}{
+\sectionhead{Teaching and Technical Training}
+\bni
+\project{\site{talks/compfest-18-academy-ensemble-learning-xai/}{COMPFEST 18\sep Ensemble learning and explainable AI}}{2026}{%
+Taught a two-hour session on bagging, boosting and stacking. Demonstrated how to explain individual predictions with SHAP and LIME.}
+\project{\site{kalkulus/}{University of Indonesia\sep Calculus practice portal}}{2026}{%
 Built an interactive portal with \textbf{124 exercises across six problem sets}, searchable worked solutions, typeset mathematics and diagrams.}
 \end{document}

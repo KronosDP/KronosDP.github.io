@@ -39,11 +39,13 @@
 
 Dear Hiring Manager,
 
-I am applying for the AI Research position. During my research internship at NVIDIA, I investigated how reliably recurrent architectures could recognize regular languages. The most informative examples were often strings only one edit away from satisfying a rule.
+I am applying for the Research Engineer position. As an NVIDIA AI Research Intern in a collaboration between Universitas Indonesia and the NVIDIA AI Technology Center, I investigated how well sequence models generalized to strings much longer than those they saw in training.
 
-I built four synthetic benchmarks and compared RWKV-v4 and RWKV-v7 with a Transformer, LSTM and GRU. I wrote a CUDA C++ operator for PyTorch to test different sequence lengths and model sizes. The work brought together the two parts of research I enjoy most, designing an experiment that can expose a failure and implementing it efficiently enough to run.
+I compared RWKV-7 with RNN, LSTM, GRU and Transformer baselines on four regular languages. The benchmark included 472,506 test examples across two length settings. I generated near misses by editing valid strings and wrote a CUDA C++ operator for PyTorch to run the experiments.
 
-I have applied the same approach to model evaluation in other settings. At PT Omni Solutions Indonesia, I benchmarked time-series forecasts and added checks to withhold predictions based on stale sensor readings. At Satria Data, I evaluated an IndoBERT classifier on eight emotion labels. The gap between micro-F1 and macro-F1 prompted a closer look at how common labels influence aggregate metrics.
+One result stood out. After training on sequences of 90--100 tokens, RWKV-7 reached 100\% peak test accuracy on substring recognition at 290--300 tokens, compared with 50\% for GRU. On the parity task, the same comparison was much closer at 70\% and 68\%. That contrast is why I report each task separately.
+
+At PT Omni Solutions Indonesia, I tested a similar question about what an aggregate metric can hide. A forecasting ensemble reduced dissolved oxygen RMSE by 28\% versus TimesFM 3 in an offline evaluation, yet it missed all three drops below the test threshold. I recommended basing alarms on measured oxygen.
 
 I would be glad to discuss the benchmark design, its limitations and how my experience could support your research. Thank you for considering my application.
 

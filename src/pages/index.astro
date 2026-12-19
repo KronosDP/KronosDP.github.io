@@ -29,7 +29,7 @@ const research = (await getCollection('research'))[0];
         <a href="/projects/" class="btn btn--ghost">All projects</a>
       </div>
       <div class="hero__tags">
-        <span class="pill pill--accent">RWKV-v7</span>
+        <span class="pill pill--accent">RWKV-7</span>
         <span class="pill">CUDA C++</span>
         <span class="pill">PyTorch</span>
         <span class="pill">formal languages</span>
@@ -48,15 +48,15 @@ const research = (await getCollection('research'))[0];
       <div class="identity-card__divider"></div>
       <div class="identity-card__facts">
         <div class="identity-card__fact"><Icon name="graduation-cap" size={14} /><span>BSc Computer Science, <strong>University of Indonesia</strong>, 2022-2026</span></div>
-        <div class="identity-card__fact"><Icon name="map-pin" size={14} /><span>Jakarta, Indonesia, open to remote</span></div>
-        <div class="identity-card__fact"><Icon name="dot" size={14} class="identity-card__status-dot" /><span class="identity-card__fact-strong">Open to AI research, AI/ML engineering & data science roles</span></div>
+        <div class="identity-card__fact"><Icon name="map-pin" size={14} /><span>Jakarta, Indonesia (UTC+7) · Open to remote work</span></div>
+        <div class="identity-card__fact"><Icon name="dot" size={14} class="identity-card__status-dot" /><span class="identity-card__fact-strong">Open to AI/ML and research engineering roles</span></div>
       </div>
       <div class="identity-card__divider"></div>
-      <p class="eyebrow identity-card__worked-at-label">// worked at</p>
+      <p class="eyebrow identity-card__worked-at-label">// selected experience</p>
       <div class="identity-card__worked-at">
-        <span>{experience[0].org} · <em>{experience[0].role}</em></span>
-        <span>NVIDIA · <em>AI Research Intern</em></span>
-        <span>Meeting.ai · <em>AI Engineer Intern</em></span>
+        {experience.slice(0, 3).map((job) => (
+          <span>{job.collaboration ? 'UI × NVIDIA' : job.org} · <em>{job.role}</em></span>
+        ))}
       </div>
     </aside>
   </section>
@@ -64,10 +64,10 @@ const research = (await getCollection('research'))[0];
   <!-- Proof strip -->
   <section class="container section">
     <div class="stat-grid">
-      <div data-reveal style="--reveal-delay: 0ms;"><StatCard value="0.70" label="micro-F1, text-modality ablation: Satria Data 2025 emotion & journaling system" /></div>
+      <div data-reveal style="--reveal-delay: 0ms;"><StatCard value="472,506" label="test examples across four regular languages in the UI–NVIDIA study" /></div>
       <div data-reveal style="--reveal-delay: 70ms;"><StatCard value="Top 10" label={`Gemastik national finalist, ${gemastikFinalistYears}`} /></div>
       <div data-reveal style="--reveal-delay: 140ms;"><StatCard value="10+" label="concurrent ASR sessions stress-tested at Meeting.ai" /></div>
-      <div data-reveal style="--reveal-delay: 210ms;"><StatCard value="5" label="university courses taught as Teaching Assistant at UI" /></div>
+      <div data-reveal style="--reveal-delay: 210ms;"><StatCard value="28%" label="lower dissolved oxygen RMSE than TimesFM 3 in 34 offline test windows at Omni" /></div>
     </div>
   </section>
 
@@ -104,7 +104,7 @@ const research = (await getCollection('research'))[0];
             {index < experience.length - 1 && <span class="timeline__line"></span>}
           </span>
           <div>
-            <p class="timeline__role">{job.role} · <span class="timeline__org">{job.org}</span></p>
+            <p class="timeline__role">{job.collaboration ? <><span class="timeline__org">{job.org}</span> {job.role}</> : <>{job.role} · <span class="timeline__org">{job.org}</span></>}</p>
             <p class="timeline__desc">{job.summary}</p>
           </div>
         </div>
@@ -117,12 +117,12 @@ const research = (await getCollection('research'))[0];
     <div data-reveal>
       <span class="eyebrow">// about</span>
       <h2 class="section__title">Engineer first, researcher by habit</h2>
-      <p class="about-toolkit__p">At NVIDIA, I wanted to know how close a string could get to a valid example before a model misclassified it. At Omni, I faced a different question. How old can a sensor reading be before a forecast stops being useful?</p>
+      <p class="about-toolkit__p">In the UI–NVIDIA study, I tested whether changing just one letter could fool a sequence model. At Omni, a forecast with lower average error still missed all three drops below a test threshold. That’s why I like to start an evaluation by asking which mistakes would change someone’s decision.</p>
       <p class="about-toolkit__p">I also taught five courses as a teaching assistant at UI, trained as a peer counselor at <em>Curhat Sama Panda</em>, and logged enough flight-sim hours to be opinionated about approach plates.</p>
     </div>
     <div data-reveal style="--reveal-delay: 100ms;">
       <span class="eyebrow">// toolkit</span>
-      <h2 class="section__title" style="margin-bottom: 20px;">Grouped by reach-for frequency</h2>
+      <h2 class="section__title" style="margin-bottom: 20px;">Tools I use</h2>
       <div class="toolkit">
         <div>
           <p class="toolkit__tier">daily</p>
@@ -131,7 +131,7 @@ const research = (await getCollection('research'))[0];
           </div>
         </div>
         <div>
-          <p class="toolkit__tier">shipped to production</p>
+          <p class="toolkit__tier">systems and applications</p>
           <div class="toolkit__row">
             <span class="pill">Go</span><span class="pill">Django</span><span class="pill">Docker</span><span class="pill">Flutter</span><span class="pill">CUDA C++</span><span class="pill">PostgreSQL</span>
           </div>
@@ -150,12 +150,12 @@ const research = (await getCollection('research'))[0];
   <section class="container section">
     <div class="contact-band card card--emphasis" data-reveal>
       <div>
-        <h2 class="contact-band__title">Hiring in AI research, ML engineering or data science?</h2>
+        <h2 class="contact-band__title">Hiring an AI/ML or research engineer?</h2>
         <p class="contact-band__desc">I reply within a day. Happy to walk through the NVIDIA benchmark design or the distillation setup on a call.</p>
       </div>
       <div class="contact-band__ctas">
         <a href="mailto:darrel.danadyaksa19@gmail.com" class="btn btn--primary" data-analytics="contact_click">darrel.danadyaksa19@gmail.com</a>
-        <a href="/cv/resume-ai.pdf" class="btn btn--ghost" data-analytics="download_pdf" download><Icon name="file-pdf" size={14} />CV (PDF)</a>
+        <a href="/cv/" class="btn btn--ghost"><Icon name="file-pdf" size={14} />CV & résumés</a>
       </div>
     </div>
   </section>

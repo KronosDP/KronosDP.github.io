@@ -153,8 +153,8 @@ const writeupData = kind === 'writeup' ? entry.data : null;
             </div>
           </div>
           <a href="/contact/" class="card card--emphasis case-study__cta" data-reveal style="--reveal-delay: 160ms;">
-            <p class="case-study__cta-title">Want the detail?</p>
-            <p class="case-study__cta-desc">Ask me about the failure modes on L2 and L3: that is where it got interesting.</p>
+            <p class="case-study__cta-title">Discuss the benchmark</p>
+            <p class="case-study__cta-desc">I can walk you through the near misses, length settings and differences between tasks.</p>
             <span class="btn btn--primary">
               Get in touch <Icon name="arrow-right" size={14} />
             </span>
@@ -263,6 +263,7 @@ const writeupData = kind === 'writeup' ? entry.data : null;
     margin-bottom: 12px;
   }
   .case-study__figure--image {
+    height: auto;
     margin: 0 0 12px;
     padding: 0;
     display: flex;
@@ -273,7 +274,7 @@ const writeupData = kind === 'writeup' ? entry.data : null;
   }
   .case-study__figure--image img {
     width: 100%;
-    height: 240px;
+    height: auto;
     object-fit: contain;
     background: var(--color-canvas);
   }

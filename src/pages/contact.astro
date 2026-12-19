@@ -6,7 +6,7 @@ import Icon from '../components/Icon.astro';
 const research = (await getCollection('research'))[0];
 ---
 
-<BaseLayout title="Contact" pageType="ContactPage" description="Get in touch about AI research, ML engineering or data science roles.">
+<BaseLayout title="Contact" pageType="ContactPage" description="Get in touch about AI/ML and research engineering roles.">
   <section class="container contact">
     <div class="dot-grid" style="right: 60px; top: 30px;"></div>
     <div class="contact__main" data-reveal>
@@ -51,7 +51,7 @@ const research = (await getCollection('research'))[0];
         <p class="eyebrow">// currently</p>
         <div class="contact-currently__status">
           <span class="contact-currently__dot"></span>
-          <span>Open to AI research, AI/ML engineering, and data science & analytics roles</span>
+          <span>Open to AI/ML and research engineering roles</span>
         </div>
         <div class="contact-currently__facts">
           <div><Icon name="map-pin" size={14} /><span>Jakarta, Indonesia, GMT+7</span></div>
@@ -62,9 +62,10 @@ const research = (await getCollection('research'))[0];
       </div>
       <div class="card contact-before" data-reveal style="--reveal-delay: 170ms;">
         <p class="eyebrow">// before you write</p>
-        <p class="contact-before__desc">The two-page CV covers dates, stacks and scope. The NVIDIA write-up covers how I think about a problem.</p>
+        <p class="contact-before__desc">The full CV includes projects and teaching. The one-page résumés focus on AI/ML engineering and research engineering.</p>
         <div class="contact-before__links">
-          <a href="/cv/resume-ai.pdf" data-analytics="download_pdf">CV (PDF, 2 pages) →</a>
+          <a href="/cv/resume-ai.pdf" data-analytics="download_pdf" download="Darrel-Poli-CV.pdf">CV (PDF, 2 pages) →</a>
+          <a href="/cv/">Choose a one-page résumé →</a>
           <a href={`/projects/${research.data.slug}/`}>NVIDIA research write-up →</a>
         </div>
       </div>

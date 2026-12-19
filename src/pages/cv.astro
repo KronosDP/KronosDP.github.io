@@ -5,124 +5,122 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import { experience } from '../lib/experience';
 
-const awards = [
-  { year: '2025', text: 'Satria Data · IndoBERT emotion classification, 0.6975 micro-F1 on text alone' },
-  { year: gemastikFinalistYears, text: 'Gemastik national Top 10 finalist' },
-  { year: '2023', text: 'Garuda Hacks 4.0 Honorable Mention, Tak Sendiri' },
+const versions = [
+  { title: 'Full CV', pages: '2 pages', focus: 'Experience, projects, awards and teaching', file: 'resume-ai', download: 'Darrel-Poli-CV' },
+  { title: 'AI/ML Engineer', pages: '1 page', focus: 'Forecasting, speech and deployed ML systems', file: 'resume-ml', download: 'Darrel-Poli-Machine-Learning-Engineer' },
+  { title: 'Research Engineer', pages: '1 page', focus: 'Sequence models, CUDA and model evaluation', file: 'resume-research', download: 'Darrel-Poli-Research-Engineer' },
 ];
+const sections = [...new Set(experience.map(job => job.section))];
 
 const skills = [
-  { label: 'Languages', value: 'Python, CUDA C++, TypeScript, Go, SQL, Java, Dart' },
-  { label: 'ML', value: 'PyTorch, TensorFlow, Hugging Face, OpenCV, scikit-learn' },
-  { label: 'Backend', value: 'Django, Go, Laravel, Spring Boot, Flutter, PostgreSQL' },
-  { label: 'Data', value: 'pandas, NumPy, time-series forecasting, experiment design' },
-  { label: 'Infra', value: 'Docker, Git, GCP, Supabase, Linux, CI/CD' },
+  { label: 'Languages', value: 'Python, CUDA C++, SQL, Go, TypeScript' },
+  { label: 'ML and data', value: 'PyTorch, scikit-learn, Hugging Face, OpenCV, NumPy, pandas' },
+  { label: 'Software and infrastructure', value: 'Django, PostgreSQL, SQLite, Docker, Git, Linux, CI/CD, Google Cloud' },
 ];
 ---
 
-<BaseLayout title="CV & Resume" description="Darrel Danadyaksa Poli, AI Engineer. Forecasting at PT Omni Solutions Indonesia, sequence model research at NVIDIA and speech systems at Meeting.ai.">
+<BaseLayout title="CV & Résumés" description="Download Darrel Danadyaksa Poli’s full CV or a résumé for AI/ML engineering or research engineering. UI–NVIDIA research, forecasting at Omni and speech at Meeting.ai.">
   <section class="container cv-header">
     <div data-reveal>
       <span class="eyebrow">// curriculum vitae</span>
       <h1 class="cv-header__name">Darrel Danadyaksa Poli</h1>
-      <p class="cv-header__meta">AI Engineer & Researcher · Jakarta, Indonesia · <a href="mailto:darrel.danadyaksa19@gmail.com">darrel.danadyaksa19@gmail.com</a></p>
-      <p class="cv-focus">I build forecasting and speech systems. At <a href="/projects/sequence-model-capacity-regular-languages/">NVIDIA</a>, I benchmarked recurrent models and wrote a CUDA C++ operator for PyTorch.</p>
+      <p class="cv-header__meta">AI Engineer & Researcher · Jakarta, Indonesia (UTC+7)<span class="cv-header__separator"> · </span><a href="mailto:darrel.danadyaksa19@gmail.com">darrel.danadyaksa19@gmail.com</a></p>
     </div>
-    <div class="cv-header__ctas" data-reveal style="--reveal-delay: 90ms;">
-      <a href="/cv/resume-ai.pdf" class="btn btn--primary" data-analytics="download_pdf" download><Icon name="file-pdf" size={14} />PDF · 2 pages</a>
-      <a href="/cv/resume-ai.txt" class="btn btn--ghost" data-analytics="download_txt" download>Plain text</a>
-    </div>
+    <nav class="cv-header__ctas" aria-label="Download CV or résumé">
+      {versions.map(version => (
+        <div class="cv-download">
+          <div class="cv-download__heading">
+            <strong>{version.title}</strong>
+            <span>{version.pages}</span>
+          </div>
+          <p>{version.focus}</p>
+          <div class="cv-download__links">
+            <a href={`/cv/${version.file}.pdf`} aria-label={`Download ${version.title} as PDF`} data-analytics="download_pdf" download={`${version.download}.pdf`}><Icon name="download" size={15} /> PDF</a>
+            <a href={`/cv/${version.file}.txt`} aria-label={`Download ${version.title} as plain text`} data-analytics="download_txt" download={`${version.download}.txt`}>Plain text</a>
+          </div>
+        </div>
+      ))}
+    </nav>
   </section>
 
   <section class="container cv-body">
     <div>
-      <div class="cv-section">
-        <h2 class="cv-section__title">Selected experience</h2>
-        <div class="cv-experience-list">
-          {
-            experience.map((job, i) => (
-              <div data-reveal style={`--reveal-delay: ${Math.min(i, 3) * 70}ms;`}>
+      {sections.map(section => (
+        <div class:list={['cv-section', { 'cv-section--additional': section === 'Additional Engineering and Leadership' }]}>
+          <h2 class="cv-section__title">{section}</h2>
+          <div class="cv-experience-list">
+            {experience.filter(job => job.section === section).map(job => (
+              <div data-reveal>
                 <div class="cv-experience__head">
-                  <p class="cv-experience__role">{job.org}<span class="cv-experience__role-title">, {job.role}</span></p>
+                  <h3 class="cv-experience__role">
+                    {job.collaboration ? `${job.org} ${job.role}` : <>{job.org}<span class="cv-experience__role-title">, {job.role}</span></>}
+                  </h3>
                   <span class="cv-experience__dates">{job.dates}</span>
                 </div>
+                {job.collaboration && <p class="cv-collaboration">{job.collaboration}</p>}
                 <ul class="cv-experience__bullets">
-                  {job.bullets.map((b) => <li>{b}</li>)}
+                  {job.bullets.map(b => <li>{b}</li>)}
                 </ul>
+                {job.link && <a class="cv-writeup" href={job.link.href}>{job.link.label} →</a>}
               </div>
-            ))
-          }
+            ))}
+          </div>
         </div>
-      </div>
+      ))}
 
       <div class="cv-section" data-reveal>
         <h2 class="cv-section__title">Education</h2>
         <div class="cv-experience__head">
-          <p class="cv-experience__role">University of Indonesia<span class="cv-experience__role-title">, BSc Computer Science</span></p>
-          <span class="cv-experience__dates">Aug 2022-Aug 2026</span>
+          <p class="cv-experience__role">University of Indonesia<span class="cv-experience__role-title">, BSc in Computer Science</span></p>
+          <span class="cv-experience__dates">Aug 2022–Aug 2026</span>
         </div>
         <p class="cv-education__desc">Teaching assistant for five courses, including AI and Data Science, Operating Systems and Calculus. Built a <a href="/kalkulus/">practice portal</a> with 124 exercises and worked solutions.</p>
       </div>
 
-      <div class="cv-section cv-section--last" data-reveal>
-        <h2 class="cv-section__title">Competitions & awards</h2>
+      <div class="cv-section" data-reveal>
+        <h2 class="cv-section__title">Selected Projects and Awards</h2>
         <div class="cv-awards-list">
-          {
-            awards.map((a) => (
-              <div class="cv-awards__row">
-                <span class="cv-awards__year">{a.year}</span>
-                <span>{a.text}</span>
-              </div>
-            ))
-          }
+          <div class="cv-awards__row">
+            <span class="cv-awards__year">2025</span>
+            <span>Satria Data · <a href="/projects/multimodal-emotion-detection/">IndoBERT emotion classification</a> for eight overlapping labels. The text-only model scored 0.6975 micro-F1 and 0.2740 macro-F1.</span>
+          </div>
+          <div class="cv-awards__row">
+            <span class="cv-awards__year">{gemastikFinalistYears}</span>
+            <span>Gemastik national Top 10 finalist for <a href="/projects/indobert-clickbait-classifier/">Indonesian headline classification</a> and <a href="/projects/illegal-parking-detection/">parking detection with YOLOv8 and ByteTrack</a>.</span>
+          </div>
+          <div class="cv-awards__row">
+            <span class="cv-awards__year">2023</span>
+            <span>Garuda Hacks 4.0 Honorable Mention for <a href="/projects/tak-sendiri/">Tak Sendiri</a>.</span>
+          </div>
         </div>
+      </div>
+      <div class="cv-section cv-section--last" data-reveal>
+        <h2 class="cv-section__title">Teaching and Technical Training</h2>
+        <p class="cv-education__desc"><a href="/talks/odp-bni-officer-development-program/">BNI University · 2026</a> — Led a six-hour workshop on retrieval-augmented generation for about 30 participants through Pusilkom UI. Covered hybrid search, reranking and how to evaluate retrieval and groundedness.</p>
+        <p class="cv-education__desc"><a href="/talks/compfest-18-academy-ensemble-learning-xai/">COMPFEST 18 · 2026</a> — Taught ensemble learning and demonstrated how to explain predictions with SHAP and LIME.</p>
       </div>
     </div>
 
-    <div class="cv-sidebar">
-      <div class="card cv-pdf-preview" data-reveal style="--reveal-delay: 60ms;">
+    <aside class="cv-sidebar">
+      <a class="card cv-pdf-preview" href="/cv/resume-ai.pdf" data-analytics="download_pdf" aria-label="Preview the full CV in PDF" data-reveal>
         <div class="cv-pdf-preview__page">
-          <img
-            src="/images/cv/resume-preview.png"
-            {...imageSize('/images/cv/resume-preview.png')}
-            alt="Preview of resume-ai.pdf, page 1"
-            loading="lazy"
-            class="cv-pdf-preview__frame"
-          />
+          <img src="/images/cv/resume-preview.png" {...imageSize('/images/cv/resume-preview.png')} alt="First page of Darrel’s full CV" loading="lazy" class="cv-pdf-preview__frame" />
         </div>
-        <p class="cv-pdf-preview__caption">resume-ai.pdf · 2 pages</p>
-      </div>
-      <div class="card cv-skills" data-reveal style="--reveal-delay: 130ms;">
-        <p class="eyebrow">// skills</p>
+        <p class="cv-pdf-preview__caption">Open full CV · 2 pages ↗</p>
+      </a>
+      <div class="card cv-skills" data-reveal>
+        <h2 class="eyebrow">// technical skills</h2>
         <div class="cv-skills-list">
-          {
-            skills.map((s) => (
-              <div>
-                <span class="cv-skills__label">{s.label}</span>
-                {s.value}
-              </div>
-            ))
-          }
+          {skills.map(s => <div><span class="cv-skills__label">{s.label}</span>{s.value}</div>)}
         </div>
       </div>
-    </div>
+    </aside>
   </section>
 </BaseLayout>
 
 <style>
-  .cv-focus {
-    max-width: 70ch;
-    line-height: 1.6;
-    margin: 14px 0 0;
-  }
-  .cv-focus a { font-weight: 700; }
   .cv-header {
-    padding: 48px var(--gutter) 32px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 32px;
-    flex-wrap: wrap;
+    padding: 48px var(--gutter) 36px;
   }
   .cv-header__name {
     font-family: var(--font-mono);
@@ -139,11 +137,41 @@ const skills = [
     color: var(--color-muted);
   }
   .cv-header__ctas {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 28px;
+    padding: 22px 0 12px;
+    border-block: 1px solid var(--color-border);
+    background: var(--color-surface);
   }
-
+  .cv-download {
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .cv-download + .cv-download { border-left: 1px solid var(--color-border); }
+  .cv-download__heading {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 18px;
+  }
+  .cv-download__heading span { font: 12px var(--font-mono); color: var(--color-muted); }
+  .cv-download p { font-size: 14px; line-height: 1.5; color: var(--color-muted); margin: 6px 0; }
+  .cv-download__links { display: flex; gap: 22px; margin-top: auto; }
+  .cv-download__links a, .cv-writeup {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    font: 600 14px var(--font-mono);
+  }
+  .cv-download__links a:last-child { color: var(--color-badge-text); font-weight: 400; }
+  .cv-writeup { margin-bottom: -10px; }
+  .cv-collaboration { margin: 8px 0; font-size: 15px; line-height: 1.5; }
+  .cv-experience__bullets li + li { margin-top: 6px; }
   .cv-body {
     padding: 0 var(--gutter) 48px;
     display: grid;
@@ -296,14 +324,21 @@ const skills = [
   }
   @media screen and (max-width: 700px) {
     .cv-header, .cv-body { padding-inline: var(--gutter-mobile); }
-    .cv-header { padding-top: 28px; gap: 20px; }
-    .cv-header__name { font-size: 28px; }
+    .cv-header { padding-top: 28px; }
+    .cv-header__name { font-size: clamp(21px, 6.6vw, 28px); }
     .cv-header__meta { font-size: 14px; }
-    .cv-header__ctas .btn { padding-inline: 12px; font-size: 13px; }
+    .cv-header__separator { display: none; }
+    .cv-header__meta a { display: block; width: fit-content; }
+  }
+  @media (max-width: 830px) {
+    .cv-header__ctas { grid-template-columns: 1fr; margin-top: 20px; padding: 0 16px; }
+    .cv-download { padding: 14px 0 4px; }
+    .cv-download + .cv-download { border: 0; border-top: 1px solid var(--color-border); }
+    .cv-download p { margin: 4px 0 0; }
   }
   @media print {
     :global(.masthead), :global(footer), .cv-header__ctas, .cv-pdf-preview,
-    .cv-header .eyebrow { display: none !important; }
+    .cv-header .eyebrow, .cv-writeup { display: none !important; }
     :global(body) { background: white !important; }
     .cv-body, .cv-header, .cv-sidebar, .cv-experience-list, .cv-awards-list, .cv-skills-list {
       display: block;
@@ -315,8 +350,14 @@ const skills = [
     .cv-body *, .cv-header * { color: #111 !important; font-size: 10pt; line-height: 1.38; }
     .cv-header .cv-header__name { font-size: 19pt; margin: 0; }
     .cv-body .cv-section__title, .cv-body .cv-skills .eyebrow { color: #005651 !important; }
-    .cv-header__meta, .cv-focus { max-width: none; margin: 3pt 0; }
+    .cv-header__meta { max-width: none; margin: 3pt 0; }
     .cv-section { margin: 0; }
+    .cv-section--additional { break-before: page; }
+    .cv-section--additional::before { content: 'Darrel Danadyaksa Poli'; font: 700 14pt var(--font-mono); }
+    .cv-body .cv-awards__year { flex: 0 0 78pt; }
+    .cv-body .cv-experience__bullets li + li { margin-top: 5pt; }
+    .cv-body .cv-section__title { margin-top: 16pt; }
+    .cv-body .cv-experience__bullets, .cv-body .cv-education__desc { margin-block: 5pt 10pt; }
     .cv-section__title, .cv-skills .eyebrow {
       display: block;
       margin: 9pt 0 5pt;
@@ -332,4 +373,3 @@ const skills = [
     .cv-skills__label { display: inline; margin-right: 6pt; font-weight: 700; }
   }
 </style>
-

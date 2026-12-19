@@ -29,7 +29,7 @@ const projects = defineCollection({
   }),
 });
 
-// -- Research case studies (/projects/<slug>/, method-only) ---------------
+// -- Research case studies (/projects/<slug>/) ---------------
 const research = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/research' }),
   schema: z.object({
